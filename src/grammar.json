@@ -2800,20 +2800,12 @@
           "value": "#align"
         },
         {
-          "type": "STRING",
-          "value": "("
-        },
-        {
           "type": "FIELD",
           "name": "alignment",
           "content": {
             "type": "SYMBOL",
-            "name": "integer_literal"
+            "name": "_expression"
           }
-        },
-        {
-          "type": "STRING",
-          "value": ")"
         }
       ]
     },

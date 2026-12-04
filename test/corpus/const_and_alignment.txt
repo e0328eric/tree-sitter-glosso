@@ -181,10 +181,10 @@ main :: () { size_of(*mut T); }
 struct alignment modifiers on named nested and inline declarations
 ==================
 
-Aligned :: struct #c_call #align(64) { value: ssize = 31; }
-Outer :: struct { inner: struct #align(32) { value: u8; }; }
+Aligned :: struct #c_call #align 64 { value: ssize = 31; }
+Outer :: struct { inner: struct #align 32 { value: u8; }; }
 main :: () {
-  Local :: struct #align(16) #c_call { value: u64; }
+  Local :: struct #align 16 #c_call { value: u64; }
 }
 
 ---
@@ -237,15 +237,59 @@ main :: () {
                 (identifier)))))))))
 
 ==================
-struct alignment requires an integer literal
-:error
+struct alignment is a constant expression
 ==================
 
-Aligned :: struct #align(16 + 16) {}
+Aligned :: struct #align 16 + 16 {}
+Atomic :: struct #c_call #align size_of(T) { value: T; }
+Padded :: struct #align (A + B) * 2 { value: u8; }
 
 ---
 
-(source_file)
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_modifier
+        (align_directive
+          (binary_expression
+            (integer_literal)
+            (operator)
+            (integer_literal))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_modifier)
+      (struct_modifier
+        (align_directive
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_modifier
+        (align_directive
+          (binary_expression
+            (parenthesized_expression
+              (binary_expression
+                (identifier)
+                (operator)
+                (identifier)))
+            (operator)
+            (integer_literal))))
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier))))))
 
 ==================
 array lengths are compile-time expressions

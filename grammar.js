@@ -602,8 +602,9 @@ module.exports = grammar({
         $.magic_directive,
       ),
 
-    align_directive: ($) =>
-      seq("#align", "(", field("alignment", $.integer_literal), ")"),
+    // `#align N`, any constant expression, as on variables; the old
+    // `#align(N)` form is refused by the compiler.
+    align_directive: ($) => seq("#align", field("alignment", $._expression)),
 
     empty_field: ($) =>
       seq(
