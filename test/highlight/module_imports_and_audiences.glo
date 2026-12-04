@@ -28,31 +28,27 @@ Math :: #import "Math/Core" {Fractional, Ops.sqrt};
 //                                       ^ type
 //                                           ^ property
 
-#public,to("./reader.glo", "./writer.glo") {
+#enable(public,to("./reader.glo", "./writer.glo"));
 // <- attribute
 //      ^ attribute
-//         ^ string
-//                         ^ string
-    Record :: struct {
-//  ^ type.definition
-        #public,to("./reader.glo") value: s64;
-//      ^ attribute
-//              ^ attribute
-//                 ^ string
-//                                 ^ property
-//                                        ^ type.builtin
-    }
+//             ^ attribute
+//                ^ string
+//                                ^ string
+Record :: struct {
+// <- type.definition
+    value: s64;
+//  ^ property
+//         ^ type.builtin
 }
 
-Record ::: #public,unit {
+#enable(public,unit);
+// <- attribute
+//      ^ attribute
+//             ^ attribute
+Record ::: {
 // <- type
-//         ^ attribute
-//                 ^ attribute
-    #public,to("./reader.glo") read :: (#self) -> s64 {
-//  ^ attribute
-//          ^ attribute
-//             ^ string
-//                             ^ function
+    read :: (#self) -> s64 {
+//  ^ function
         return #self.value;
     }
 }

@@ -570,7 +570,7 @@ Status :: enum s32 {
   Failure :: -1;
   Pending :: -2;
   Success :: 0;
-  #private { Internal :: -16#ff; }
+  Internal :: -16#ff; 
 }
 
 ---
@@ -591,11 +591,9 @@ Status :: enum s32 {
       (enum_variant
         (identifier)
         (integer_literal))
-      (enum_visibility_group
-        (visibility_modifier)
-        (enum_variant
-          (identifier)
-          (integer_literal))))))
+      (enum_variant
+        (identifier)
+        (integer_literal)))))
 
 ==================
 constant patterns accept expressions and alternatives

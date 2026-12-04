@@ -1,28 +1,32 @@
 ==================
-declaration visibility prefixes and nested groups
+module visibility regions
 ==================
 
-#public exported: s64 = 0;
-#public #thread_local count: s64 = 0;
-#private hidden :: () {}
-#public,unit Imported :: #import "std/math";
-#public Types :: #import "types.glo";
-#public {
-  first :: () {}
-  #private {
-    inner :: () {}
-    #public exception :: () {}
-  }
-  #public,unit { internal :: () {} }
-  restored :: () {}
-}
+hidden :: () {}
+#enable(public);
+exported: s64 = 0;
+#thread_local count: s64 = 0;
+Types :: #import "types.glo";
+#enable(public,unit);
+Imported :: #import "std/math";
+internal :: () {}
+#enable(public,to("a.glo", "b.glo"));
+shared :: () {}
+#disable(public);
 after :: () {}
 
 ---
 
 (source_file
   (named_declaration
-    (visibility_modifier)
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block)))
+  (feature_directive
+    (identifier))
+  (named_declaration
     (declaration_name
       (identifier))
     (global_variable_declaration_tail
@@ -30,7 +34,6 @@ after :: () {}
         (identifier))
       (integer_literal)))
   (thread_local_declaration
-    (visibility_modifier)
     (named_declaration
       (declaration_name
         (identifier))
@@ -39,64 +42,37 @@ after :: () {}
           (identifier))
         (integer_literal))))
   (named_declaration
-    (visibility_modifier)
+    (declaration_name
+      (identifier))
+    (qualified_import_declaration
+      (string_literal)))
+  (feature_directive
+    (identifier)
+    (region_audience))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (qualified_import_declaration
+      (string_literal)))
+  (named_declaration
     (declaration_name
       (identifier))
     (function_declaration
       (parameter_list)
       (block)))
-  (named_declaration
-    (visibility_modifier)
-    (declaration_name
-      (identifier))
-    (qualified_import_declaration
+  (feature_directive
+    (identifier)
+    (region_audience
+      (string_literal)
       (string_literal)))
   (named_declaration
-    (visibility_modifier)
     (declaration_name
       (identifier))
-    (qualified_import_declaration
-      (string_literal)))
-  (visibility_group
-    (visibility_modifier)
-    (declaration_block
-      (named_declaration
-        (declaration_name
-          (identifier))
-        (function_declaration
-          (parameter_list)
-          (block)))
-      (visibility_group
-        (visibility_modifier)
-        (declaration_block
-          (named_declaration
-            (declaration_name
-              (identifier))
-            (function_declaration
-              (parameter_list)
-              (block)))
-          (named_declaration
-            (visibility_modifier)
-            (declaration_name
-              (identifier))
-            (function_declaration
-              (parameter_list)
-              (block)))))
-      (visibility_group
-        (visibility_modifier)
-        (declaration_block
-          (named_declaration
-            (declaration_name
-              (identifier))
-            (function_declaration
-              (parameter_list)
-              (block)))))
-      (named_declaration
-        (declaration_name
-          (identifier))
-        (function_declaration
-          (parameter_list)
-          (block)))))
+    (function_declaration
+      (parameter_list)
+      (block)))
+  (feature_directive
+    (identifier))
   (named_declaration
     (declaration_name
       (identifier))
@@ -105,45 +81,39 @@ after :: () {}
       (block))))
 
 ==================
-aggregate member visibility and conversion fields
+aggregate members and conversion fields
 ==================
 
-#public Record :: struct {
+Record :: struct {
   first: s64;
-  #private {
-    second: s64;
-    #public third: s64;
-    #empty: $T;
-  }
-  #public,unit #as using inner: Inner;
-  #public #empty: $U;
+  second: s64;
+  #empty: $T;
+  #as using inner: Inner;
+  #empty: $U;
 }
 
 Choice :: union {
   First: s64;
-  #private {
-    Second: s64;
-    #public #from Third: u64;
-  }
-  #public,unit Fourth: string;
+  #from Third: u64;
+  Fourth: string;
 }
 
 Code :: enum {
   First;
-  #private { Second :: 5; #public Third; }
-  #public,unit Fourth;
+  Second :: 5;
+  Third;
 }
 
 Flags :: enum_flags u32 {
-  #public Read;
-  #private { Write; #public,unit Execute; }
+  Read;
+  Write;
+  Execute;
 }
 
 ---
 
 (source_file
   (named_declaration
-    (visibility_modifier)
     (declaration_name
       (identifier))
     (struct_declaration
@@ -151,27 +121,18 @@ Flags :: enum_flags u32 {
         (identifier)
         (named_type
           (identifier)))
-      (struct_visibility_group
-        (visibility_modifier)
-        (struct_field
-          (identifier)
-          (named_type
-            (identifier)))
-        (struct_field
-          (visibility_modifier)
-          (identifier)
-          (named_type
-            (identifier)))
-        (empty_field
-          (generic_type_variable
-            (identifier))))
       (struct_field
-        (visibility_modifier)
         (identifier)
         (named_type
           (identifier)))
       (empty_field
-        (visibility_modifier)
+        (generic_type_variable
+          (identifier)))
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier)))
+      (empty_field
         (generic_type_variable
           (identifier)))))
   (named_declaration
@@ -182,20 +143,12 @@ Flags :: enum_flags u32 {
         (identifier)
         (named_type
           (identifier)))
-      (union_visibility_group
-        (visibility_modifier)
-        (union_field
-          (identifier)
-          (named_type
-            (identifier)))
-        (union_field
-          (visibility_modifier)
-          (from_directive)
-          (identifier)
-          (named_type
-            (identifier))))
       (union_field
-        (visibility_modifier)
+        (from_directive)
+        (identifier)
+        (named_type
+          (identifier)))
+      (union_field
         (identifier)
         (named_type
           (identifier)))))
@@ -205,16 +158,10 @@ Flags :: enum_flags u32 {
     (enum_declaration
       (enum_variant
         (identifier))
-      (enum_visibility_group
-        (visibility_modifier)
-        (enum_variant
-          (identifier)
-          (integer_literal))
-        (enum_variant
-          (visibility_modifier)
-          (identifier)))
       (enum_variant
-        (visibility_modifier)
+        (identifier)
+        (integer_literal))
+      (enum_variant
         (identifier))))
   (named_declaration
     (declaration_name
@@ -223,15 +170,11 @@ Flags :: enum_flags u32 {
       (named_type
         (identifier))
       (enum_variant
-        (visibility_modifier)
         (identifier))
-      (enum_visibility_group
-        (visibility_modifier)
-        (enum_variant
-          (identifier))
-        (enum_variant
-          (visibility_modifier)
-          (identifier))))))
+      (enum_variant
+        (identifier))
+      (enum_variant
+        (identifier)))))
 
 ==================
 inherent receiver forms and self expressions
@@ -363,26 +306,24 @@ Record ::: {
             (self_type)))))))
 
 ==================
-inherent visibility headers and generic constraints
+inherent headers and generic constraints
 ==================
 
-Box($T) ::: #public where true {
+#enable(public);
+Box($T) ::: where true {
   exposed :: (#self, U: type, value: U) -> U where true { return value; }
-  #private hidden :: (*#self) {}
-  #public,unit {
-    internal :: (*#self) {}
-    #private { nested :: () {} }
-  }
   defaults :: (#self, U := #Self_Type, value: U, rest: ...U, finish: U = .{}) {}
 }
-
+#disable(public);
 Box($T) ::: where true {
-  #public { outside :: (#self) -> T { return #self.value; } }
+  hidden :: (*#self) {}
 }
 
 ---
 
 (source_file
+  (feature_directive
+    (identifier))
   (inherent_declaration
     (type_constructor_pattern
       (generic_type_constructor_pattern
@@ -390,7 +331,6 @@ Box($T) ::: where true {
         (type_constructor_pattern
           (generic_type_variable
             (identifier)))))
-    (visibility_modifier)
     (where_clause
       (boolean_literal))
     (inherent_method
@@ -418,30 +358,6 @@ Box($T) ::: where true {
           (return_statement
             (identifier)))))
     (inherent_method
-      (visibility_modifier)
-      (identifier)
-      (function_declaration
-        (parameter_list
-          (receiver_parameter
-            (self_expression)))
-        (block)))
-    (inherent_visibility_group
-      (visibility_modifier)
-      (inherent_method
-        (identifier)
-        (function_declaration
-          (parameter_list
-            (receiver_parameter
-              (self_expression)))
-          (block)))
-      (inherent_visibility_group
-        (visibility_modifier)
-        (inherent_method
-          (identifier)
-          (function_declaration
-            (parameter_list)
-            (block)))))
-    (inherent_method
       (identifier)
       (function_declaration
         (parameter_list
@@ -467,6 +383,8 @@ Box($T) ::: where true {
               (identifier))
             (struct_literal)))
         (block))))
+  (feature_directive
+    (identifier))
   (inherent_declaration
     (type_constructor_pattern
       (generic_type_constructor_pattern
@@ -476,36 +394,31 @@ Box($T) ::: where true {
             (identifier)))))
     (where_clause
       (boolean_literal))
-    (inherent_visibility_group
-      (visibility_modifier)
-      (inherent_method
-        (identifier)
-        (function_declaration
-          (parameter_list
-            (receiver_parameter
-              (self_expression)))
-          (arrow)
-          (named_type
-            (identifier))
-          (block
-            (return_statement
-              (postfix_expression
-                (self_expression)
-                (identifier)))))))))
+    (inherent_method
+      (identifier)
+      (function_declaration
+        (parameter_list
+          (receiver_parameter
+            (self_expression)))
+        (block)))))
 
 ==================
 option result and array inherent owners
 ==================
 
-?$T ::: #private {
+?$T ::: {
   make_none :: () -> #Self_Type { return null; }
   unwrap_or :: (#self, default: T) -> T { return default; }
   map_or :: (*#self, fnt: (T) -> $U, default: U) -> U { return default; }
 }
 
-$E!$T ::: #public,unit where true {
+#enable(public,unit);
+
+$E!$T ::: where true {
   same :: (#self) -> #Self_Type { return #self; }
 }
+
+#disable(public);
 
 []$T ::: {
   view :: (#self) -> []T #magic "array_view";
@@ -515,7 +428,9 @@ $E!$T ::: #public,unit where true {
   fixed_length :: (#self) -> s64 { return cast(s64)#self.count; }
 }
 
-[..]$T ::: #public {
+#enable(public);
+
+[..]$T ::: {
   add :: (*#self, values: ...T) #magic "array_add";
 }
 
@@ -528,7 +443,6 @@ $E!$T ::: #public,unit where true {
         (type_constructor_pattern
           (generic_type_variable
             (identifier)))))
-    (visibility_modifier)
     (inherent_method
       (identifier)
       (function_declaration
@@ -582,6 +496,9 @@ $E!$T ::: #public,unit where true {
         (block
           (return_statement
             (identifier))))))
+  (feature_directive
+    (identifier)
+    (region_audience))
   (inherent_declaration
     (type_constructor_pattern
       (result_type_constructor_pattern
@@ -591,7 +508,6 @@ $E!$T ::: #public,unit where true {
         (type_constructor_pattern
           (generic_type_variable
             (identifier)))))
-    (visibility_modifier)
     (where_clause
       (boolean_literal))
     (inherent_method
@@ -605,6 +521,8 @@ $E!$T ::: #public,unit where true {
         (block
           (return_statement
             (self_expression))))))
+  (feature_directive
+    (identifier))
   (inherent_declaration
     (type_constructor_pattern
       (array_type_constructor_pattern
@@ -647,13 +565,14 @@ $E!$T ::: #public,unit where true {
               (postfix_expression
                 (self_expression)
                 (identifier))))))))
+  (feature_directive
+    (identifier))
   (inherent_declaration
     (type_constructor_pattern
       (array_type_constructor_pattern
         (type_constructor_pattern
           (generic_type_variable
             (identifier)))))
-    (visibility_modifier)
     (inherent_method
       (identifier)
       (function_declaration
@@ -718,39 +637,6 @@ Box($T) ::: instance Clone {
         (block
           (return_statement
             (self_type)))))))
-
-==================
-unsupported visibility audience
-:error
-==================
-
-#public,siblings item :: () {}
-
----
-
-(source_file)
-
-==================
-private visibility cannot have an audience
-:error
-==================
-
-#private,unit item :: () {}
-
----
-
-(source_file)
-
-==================
-duplicate visibility prefixes
-:error
-==================
-
-#public #private item :: () {}
-
----
-
-(source_file)
 
 ==================
 receiver cannot have a default
@@ -823,7 +709,9 @@ METHODS :: #code {
 suffix try operator annotation
 ==================
 
-#public Try :: typeclass (Carrier: type) {
+#enable(public);
+
+Try :: typeclass (Carrier: type) {
   Output :: type;
   '?' :: (#empty: $Target, value: Carrier)
     -> Try_Branch(Output, Target)
@@ -836,8 +724,9 @@ suffix try operator annotation
 ---
 
 (source_file
+  (feature_directive
+    (identifier))
   (named_declaration
-    (visibility_modifier)
     (declaration_name
       (identifier))
     (typeclass_declaration
@@ -904,50 +793,6 @@ receiver must be unique
 ==================
 
 Thing ::: { bad :: (#self, #self) {} }
-
----
-
-(source_file)
-
-==================
-visibility cannot prefix local declarations
-:error
-==================
-
-entry :: () { #public local :: () {} }
-
----
-
-(source_file)
-
-==================
-visibility cannot prefix instance slots
-:error
-==================
-
-Record ::: instance Show { #private show :: () {} }
-
----
-
-(source_file)
-
-==================
-visibility cannot prefix typeclass slots
-:error
-==================
-
-Class :: typeclass (T: type) { #public required :: (value: T); }
-
----
-
-(source_file)
-
-==================
-visibility cannot prefix an inherent owner
-:error
-==================
-
-#public Record ::: {}
 
 ---
 

@@ -3,14 +3,26 @@ module conditionals contain declarations and chained branches
 ==================
 
 #if true {
-  #public Chosen :: struct { value: s64; }
+
+  #enable(public);
+
+  Chosen :: struct { value: s64; }
+
+  #disable(public);
+
   chosen :: () {}
-  Chosen ::: #public { value :: (#self) -> s64 { return #self.value; } }
+
+  #enable(public);
+
+  Chosen ::: { value :: (#self) -> s64 { return #self.value; } }
 } else #if false {
-  #public Alternative :: union { Value: s64; }
+
+  #enable(public);
+
+  Alternative :: union { Value: s64; }
   Alternative ::: instance Show { show :: (value: Alternative) -> string { return "value"; } }
 } else {
-  #private Fallback :: enum { Empty; }
+  Fallback :: enum { Empty; }
 }
 
 ---
@@ -19,8 +31,9 @@ module conditionals contain declarations and chained branches
   (conditional_declaration
     (boolean_literal)
     (declaration_block
+      (feature_directive
+        (identifier))
       (named_declaration
-        (visibility_modifier)
         (declaration_name
           (identifier))
         (struct_declaration
@@ -28,16 +41,19 @@ module conditionals contain declarations and chained branches
             (identifier)
             (named_type
               (identifier)))))
+      (feature_directive
+        (identifier))
       (named_declaration
         (declaration_name
           (identifier))
         (function_declaration
           (parameter_list)
           (block)))
+      (feature_directive
+        (identifier))
       (inherent_declaration
         (type_constructor_pattern
           (identifier))
-        (visibility_modifier)
         (inherent_method
           (identifier)
           (function_declaration
@@ -55,8 +71,9 @@ module conditionals contain declarations and chained branches
     (conditional_declaration
       (boolean_literal)
       (declaration_block
+        (feature_directive
+          (identifier))
         (named_declaration
-          (visibility_modifier)
           (declaration_name
             (identifier))
           (union_declaration
@@ -86,7 +103,6 @@ module conditionals contain declarations and chained branches
                   (string_literal)))))))
       (declaration_block
         (named_declaration
-          (visibility_modifier)
           (declaration_name
             (identifier))
           (enum_declaration
@@ -94,69 +110,63 @@ module conditionals contain declarations and chained branches
               (identifier))))))))
 
 ==================
-visibility groups and nested module conditionals
+visibility regions and nested module conditionals
 ==================
 
-#public {
-  #if true {
-    chosen :: () {}
-    #private { hidden_branch :: () {} }
-    #if false { nested :: 1; } else { nested :: 2; }
-  } else {
-    #public,unit { alternate :: () {} }
-  }
-  after_branch :: () {}
+#enable(public);
+#if true {
+  chosen :: () {}
+  #disable(public);
+  hidden_branch :: () {}
+  #if false { nested :: 1; } else { nested :: 2; }
+} else {
+  #enable(public,unit);
+  alternate :: () {}
 }
+after_branch :: () {}
+#disable(public);
 outside :: () {}
 
 ---
 
 (source_file
-  (visibility_group
-    (visibility_modifier)
+  (feature_directive
+    (identifier))
+  (conditional_declaration
+    (boolean_literal)
     (declaration_block
+      (named_declaration
+        (declaration_name
+          (identifier))
+        (function_declaration
+          (parameter_list)
+          (block)))
+      (feature_directive
+        (identifier))
+      (named_declaration
+        (declaration_name
+          (identifier))
+        (function_declaration
+          (parameter_list)
+          (block)))
       (conditional_declaration
         (boolean_literal)
         (declaration_block
           (named_declaration
             (declaration_name
               (identifier))
-            (function_declaration
-              (parameter_list)
-              (block)))
-          (visibility_group
-            (visibility_modifier)
-            (declaration_block
-              (named_declaration
-                (declaration_name
-                  (identifier))
-                (function_declaration
-                  (parameter_list)
-                  (block)))))
-          (conditional_declaration
-            (boolean_literal)
-            (declaration_block
-              (named_declaration
-                (declaration_name
-                  (identifier))
-                (constant_declaration_body
-                  (integer_literal))))
-            (declaration_block
-              (named_declaration
-                (declaration_name
-                  (identifier))
-                (constant_declaration_body
-                  (integer_literal))))))
+            (constant_declaration_body
+              (integer_literal))))
         (declaration_block
-          (visibility_group
-            (visibility_modifier)
-            (declaration_block
-              (named_declaration
-                (declaration_name
-                  (identifier))
-                (function_declaration
-                  (parameter_list)
-                  (block)))))))
+          (named_declaration
+            (declaration_name
+              (identifier))
+            (constant_declaration_body
+              (integer_literal))))))
+    (declaration_block
+      (feature_directive
+        (identifier)
+        (region_audience))
       (named_declaration
         (declaration_name
           (identifier))
@@ -168,65 +178,71 @@ outside :: () {}
       (identifier))
     (function_declaration
       (parameter_list)
+      (block)))
+  (feature_directive
+    (identifier))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
       (block))))
 
 ==================
-directives inside declaration groups and branches
+directives inside regions and branches
 ==================
 
-#public {
-  #import "std/math";
-  #import "parts.glo";
-  #export "public.glo";
-  #insert generated_source;
-  #comptime initialize();
-  #enable(lossy_numerics);
-  #if true {
-    #disable(lossy_numerics);
-    #import "std/math" {sqrt};
-    Math :: #import "std/math";
-  } else {
-    #import "fallback.glo";
-  }
+#import "std/math";
+#import "parts.glo";
+#enable(public);
+#export "public.glo";
+#insert generated_source;
+#comptime initialize();
+#enable(lossy_numerics);
+#if true {
+  #disable(lossy_numerics);
+  #import "std/math" {sqrt};
+  Math :: #import "std/math";
+} else {
+  #import "fallback.glo";
 }
 
 ---
 
 (source_file
-  (visibility_group
-    (visibility_modifier)
+  (import_declaration
+    (string_literal))
+  (import_declaration
+    (string_literal))
+  (feature_directive
+    (identifier))
+  (export_declaration
+    (string_literal))
+  (insert_declaration
+    (identifier))
+  (top_run_declaration
+    (postfix_expression
+      (identifier)
+      (argument_list)))
+  (feature_directive
+    (identifier))
+  (conditional_declaration
+    (boolean_literal)
     (declaration_block
-      (import_declaration
-        (string_literal))
-      (import_declaration
-        (string_literal))
-      (export_declaration
-        (string_literal))
-      (insert_declaration
-        (identifier))
-      (top_run_declaration
-        (postfix_expression
-          (identifier)
-          (argument_list)))
       (feature_directive
         (identifier))
-      (conditional_declaration
-        (boolean_literal)
-        (declaration_block
-          (feature_directive
-            (identifier))
-          (import_declaration
-            (string_literal)
-            (import_list
-              (identifier)))
-          (named_declaration
-            (declaration_name
-              (identifier))
-            (qualified_import_declaration
-              (string_literal))))
-        (declaration_block
-          (import_declaration
-            (string_literal)))))))
+      (import_declaration
+        (string_literal)
+        (import_list
+          (identifier)))
+      (named_declaration
+        (declaration_name
+          (identifier))
+        (qualified_import_declaration
+          (string_literal))))
+    (declaration_block
+      (import_declaration
+        (string_literal)))))
 
 ==================
 module conditional requires a declaration block

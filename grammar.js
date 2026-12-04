@@ -127,37 +127,28 @@ module.exports = grammar({
         $.thread_local_declaration,
         $.instance_declaration,
         $.inherent_declaration,
-        $.visibility_group,
         $.conditional_declaration,
         $.named_declaration,
       ),
 
+    // `#enable(public)`, `#enable(public,unit)` and
+    // `#enable(public,to("module", ...))` start a region of public
+    // declarations; `#disable(public)` returns to private ones.
     feature_directive: ($) =>
       seq(
         choice("#enable", "#disable"),
         "(",
         field("feature", $.identifier),
+        optional(seq(",", field("audience", $.region_audience))),
         ")",
         optional(";"),
       ),
 
-    visibility_modifier: ($) =>
+    region_audience: ($) =>
       choice(
-        "#private",
-        seq(
-          "#public",
-          optional(seq(
-            ",",
-            choice(
-              "unit",
-              seq("to", "(", commaSep1(field("recipient", $.string_literal)), ")"),
-            ),
-          )),
-        ),
+        "unit",
+        seq("to", "(", commaSep1(field("recipient", $.string_literal)), ")"),
       ),
-
-    visibility_group: ($) =>
-      seq(field("visibility", $.visibility_modifier), $.declaration_block),
 
     declaration_block: ($) => seq("{", repeat($._declaration), "}"),
 
@@ -266,7 +257,6 @@ module.exports = grammar({
 
     thread_local_declaration: ($) =>
       seq(
-        optional(field("visibility", $.visibility_modifier)),
         "#thread_local",
         field(
           "declaration",
@@ -282,7 +272,6 @@ module.exports = grammar({
 
     named_declaration: ($) =>
       seq(
-        optional(field("visibility", $.visibility_modifier)),
         field("name", $.declaration_name),
         choice(
           seq("::", $._declaration_body),
@@ -441,24 +430,14 @@ module.exports = grammar({
       seq(
         field("target", $.type_constructor_pattern),
         ":::",
-        optional(field("visibility", $.visibility_modifier)),
         repeat($.where_clause),
         "{",
-        repeat(choice($.inherent_method, $.inherent_visibility_group)),
-        "}",
-      ),
-
-    inherent_visibility_group: ($) =>
-      seq(
-        field("visibility", $.visibility_modifier),
-        "{",
-        repeat(choice($.inherent_method, $.inherent_visibility_group)),
+        repeat($.inherent_method),
         "}",
       ),
 
     inherent_method: ($) =>
       seq(
-        optional(field("visibility", $.visibility_modifier)),
         field("name", $.identifier),
         "::",
         alias($._inherent_function_declaration, $.function_declaration),
@@ -580,15 +559,7 @@ module.exports = grammar({
         "struct",
         repeat($.struct_modifier),
         "{",
-        repeat(choice($.struct_field, $.empty_field, $.struct_visibility_group)),
-        "}",
-      ),
-
-    struct_visibility_group: ($) =>
-      seq(
-        field("visibility", $.visibility_modifier),
-        "{",
-        repeat(choice($.struct_field, $.empty_field, $.struct_visibility_group)),
+        repeat(choice($.struct_field, $.empty_field)),
         "}",
       ),
 
@@ -608,7 +579,6 @@ module.exports = grammar({
 
     empty_field: ($) =>
       seq(
-        optional(field("visibility", $.visibility_modifier)),
         "#empty",
         ":",
         commaSep1(field("type", $._type)),
@@ -617,7 +587,6 @@ module.exports = grammar({
 
     struct_field: ($) =>
       seq(
-        optional(field("visibility", $.visibility_modifier)),
         optional("using"),
         optional(seq("#as", optional("using"))),
         field("name", $.identifier),
@@ -633,7 +602,7 @@ module.exports = grammar({
         optional(field("backing_type", $._type)),
         repeat($.derive_directive),
         "{",
-        repeat(choice($.enum_variant, $.enum_visibility_group)),
+        repeat($.enum_variant),
         "}",
       ),
 
@@ -643,21 +612,12 @@ module.exports = grammar({
         field("backing_type", $._type),
         repeat($.derive_directive),
         "{",
-        repeat(choice($.enum_variant, $.enum_visibility_group)),
-        "}",
-      ),
-
-    enum_visibility_group: ($) =>
-      seq(
-        field("visibility", $.visibility_modifier),
-        "{",
-        repeat(choice($.enum_variant, $.enum_visibility_group)),
+        repeat($.enum_variant),
         "}",
       ),
 
     enum_variant: ($) =>
       seq(
-        optional(field("visibility", $.visibility_modifier)),
         field("name", $.identifier),
         optional(seq("::", optional("-"), field("value", $.integer_literal))),
         ";",
@@ -668,21 +628,12 @@ module.exports = grammar({
         "union",
         repeat(choice("#raw", $.derive_directive, $.magic_directive)),
         "{",
-        repeat(choice($.union_field, $.union_visibility_group)),
-        "}",
-      ),
-
-    union_visibility_group: ($) =>
-      seq(
-        field("visibility", $.visibility_modifier),
-        "{",
-        repeat(choice($.union_field, $.union_visibility_group)),
+        repeat($.union_field),
         "}",
       ),
 
     union_field: ($) =>
       seq(
-        optional(field("visibility", $.visibility_modifier)),
         optional(field("conversion", $.from_directive)),
         field("name", $.identifier),
         ":",

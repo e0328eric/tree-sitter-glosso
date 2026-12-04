@@ -1,38 +1,21 @@
-#public,unit {
+#enable(public,unit);
 // <- attribute
 //      ^ attribute
+//             ^ attribute
 Record :: struct {
 // <- type.definition
-    #private value: s64;
-//  ^ attribute
-//           ^ property
-}
+    value: s64;
+//  ^ property
 }
 
-Record ::: #public {
+Record ::: {
 // <- type
-//         ^ attribute
     make :: (value: s64) ->
 //  ^ function
 #Self_Type {
 // <- type.builtin
         return .{ .value = value };
 //                         ^ variable.parameter
-    }
-
-    #private {
-//  ^ attribute
-        read :: (
-//      ^ function
-            *const #self
-//           ^ keyword
-//                 ^ variable.builtin
-        ) -> s64 {
-            return
-#self.value;
-// <- variable.builtin
-//    ^ property
-        }
     }
 
     identity :: (#self) -> #Self_Type {
@@ -43,6 +26,24 @@ Record ::: #public {
 //              ^ type.builtin
 //                           ^ variable.builtin
         return result;
+    }
+}
+
+#disable(public);
+// <- attribute
+//       ^ attribute
+
+Record ::: {
+    read :: (
+//  ^ function
+            *const #self
+//           ^ keyword
+//                 ^ variable.builtin
+        ) -> s64 {
+            return
+#self.value;
+// <- variable.builtin
+//    ^ property
     }
 }
 

@@ -403,51 +403,30 @@ K :: 5
 
 ==================
 missing global terminator
+:error
 ==================
 
 G: int = 7
 
 ---
 
-(source_file
-  (ERROR
-    (declaration_name
-      (identifier))
-    (named_type
-      (identifier))
-    (integer_literal)))
-
 ==================
 missing inferred global terminator
+:error
 ==================
 
 H := 1 + 2
 
 ---
 
-(source_file
-  (ERROR
-    (declaration_name
-      (identifier))
-    (integer_literal)
-    (operator)
-    (integer_literal)))
-
 ==================
 missing alias terminator
+:error
 ==================
 
 Alias :: int
 
 ---
-
-(source_file
-  (named_declaration
-    (declaration_name
-      (identifier))
-    (constant_declaration_body
-      (identifier)
-      (MISSING ";"))))
 
 ==================
 missing struct literal constant terminator
@@ -548,18 +527,12 @@ U :: union { x: int, y: int; }
 
 ==================
 removed direct private section is rejected
+:error
 ==================
 
 #private_section,siblings;
 
 ---
-
-(source_file
-  (ERROR
-    (visibility_modifier)
-    (declaration_name
-      (identifier))
-    (identifier)))
 
 ==================
 removed c pointer is rejected

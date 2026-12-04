@@ -523,40 +523,39 @@ entry :: (x: s64) -> s64 {
           (integer_literal))))))
 
 ==================
-block code constants accept optional semicolons in visibility groups
+block code constants accept optional semicolons in visibility regions
 ==================
 
-#public {
+  #enable(public);
+
   quote :: #code { value := 1 }
   terminated_quote :: #code { value := 2 };
-}
 
 ---
 
 (source_file
-  (visibility_group
-    (visibility_modifier)
-    (declaration_block
-      (named_declaration
-        (declaration_name
-          (identifier))
-        (constant_declaration_body
-          (code_expression
-            (code_block
-              (variable_declaration
-                (binding_list
-                  (identifier))
-                (integer_literal))))))
-      (named_declaration
-        (declaration_name
-          (identifier))
-        (constant_declaration_body
-          (code_expression
-            (code_block
-              (variable_declaration
-                (binding_list
-                  (identifier))
-                (integer_literal)))))))))
+  (feature_directive
+    (identifier))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (code_expression
+        (code_block
+          (variable_declaration
+            (binding_list
+              (identifier))
+            (integer_literal))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (code_expression
+        (code_block
+          (variable_declaration
+            (binding_list
+              (identifier))
+            (integer_literal)))))))
 
 ==================
 minus led binary operator spellings and subtraction assignment

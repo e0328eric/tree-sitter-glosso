@@ -76,8 +76,6 @@
   "#disable"
   "#derive"
   "#assert"
-  "#public"
-  "#private"
 ] @attribute
 
 (from_directive) @attribute
@@ -320,7 +318,8 @@
 ((import_member member: (identifier) @type)
   (#match? @type "^[A-Z]"))
 (expand_directive mode: (identifier) @attribute)
+(feature_directive feature: (identifier) @attribute)
+(region_audience ["unit" "to"] @attribute)
 (insert_scope "scope" @attribute)
-(visibility_modifier ["unit" "to"] @attribute)
 (operator_try_modifier "try" @attribute)
 (operator_try_modifier target: (identifier) @type)

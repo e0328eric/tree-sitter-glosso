@@ -46,10 +46,6 @@
       {
         "type": "top_run_declaration",
         "named": true
-      },
-      {
-        "type": "visibility_group",
-        "named": true
       }
     ]
   },
@@ -1816,16 +1812,6 @@
             "named": true
           }
         ]
-      },
-      "visibility": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
       }
     }
   },
@@ -1871,10 +1857,6 @@
         {
           "type": "enum_variant",
           "named": true
-        },
-        {
-          "type": "enum_visibility_group",
-          "named": true
         }
       ]
     }
@@ -1905,10 +1887,6 @@
         {
           "type": "enum_variant",
           "named": true
-        },
-        {
-          "type": "enum_visibility_group",
-          "named": true
         }
       ]
     }
@@ -1936,47 +1914,7 @@
             "named": true
           }
         ]
-      },
-      "visibility": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
       }
-    }
-  },
-  {
-    "type": "enum_visibility_group",
-    "named": true,
-    "fields": {
-      "visibility": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "enum_variant",
-          "named": true
-        },
-        {
-          "type": "enum_visibility_group",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -2136,6 +2074,16 @@
     "type": "feature_directive",
     "named": true,
     "fields": {
+      "audience": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "region_audience",
+            "named": true
+          }
+        ]
+      },
       "feature": {
         "multiple": false,
         "required": true,
@@ -3553,16 +3501,6 @@
             "named": true
           }
         ]
-      },
-      "visibility": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
       }
     },
     "children": {
@@ -3571,10 +3509,6 @@
       "types": [
         {
           "type": "inherent_method",
-          "named": true
-        },
-        {
-          "type": "inherent_visibility_group",
           "named": true
         },
         {
@@ -3597,16 +3531,6 @@
             "named": true
           }
         ]
-      },
-      "visibility": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
       }
     },
     "children": {
@@ -3615,36 +3539,6 @@
       "types": [
         {
           "type": "function_declaration",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "inherent_visibility_group",
-    "named": true,
-    "fields": {
-      "visibility": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "inherent_method",
-          "named": true
-        },
-        {
-          "type": "inherent_visibility_group",
           "named": true
         }
       ]
@@ -4662,16 +4556,6 @@
         "types": [
           {
             "type": "_type",
-            "named": true
-          }
-        ]
-      },
-      "visibility": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "visibility_modifier",
             "named": true
           }
         ]
@@ -7286,6 +7170,22 @@
     }
   },
   {
+    "type": "region_audience",
+    "named": true,
+    "fields": {
+      "recipient": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "string_literal",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "result_type",
     "named": true,
     "fields": {
@@ -7975,10 +7875,6 @@
         {
           "type": "struct_modifier",
           "named": true
-        },
-        {
-          "type": "struct_visibility_group",
-          "named": true
         }
       ]
     }
@@ -8013,16 +7909,6 @@
         "types": [
           {
             "type": "_type",
-            "named": true
-          }
-        ]
-      },
-      "visibility": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "visibility_modifier",
             "named": true
           }
         ]
@@ -8161,40 +8047,6 @@
       "types": [
         {
           "type": "pattern_rest",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "struct_visibility_group",
-    "named": true,
-    "fields": {
-      "visibility": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "empty_field",
-          "named": true
-        },
-        {
-          "type": "struct_field",
-          "named": true
-        },
-        {
-          "type": "struct_visibility_group",
           "named": true
         }
       ]
@@ -8477,16 +8329,6 @@
         "types": [
           {
             "type": "named_declaration",
-            "named": true
-          }
-        ]
-      },
-      "visibility": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "visibility_modifier",
             "named": true
           }
         ]
@@ -8960,10 +8802,6 @@
         {
           "type": "union_field",
           "named": true
-        },
-        {
-          "type": "union_visibility_group",
-          "named": true
         }
       ]
     }
@@ -9001,47 +8839,7 @@
             "named": true
           }
         ]
-      },
-      "visibility": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
       }
-    }
-  },
-  {
-    "type": "union_visibility_group",
-    "named": true,
-    "fields": {
-      "visibility": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "union_field",
-          "named": true
-        },
-        {
-          "type": "union_visibility_group",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -9193,48 +8991,6 @@
           "named": true
         }
       ]
-    }
-  },
-  {
-    "type": "visibility_group",
-    "named": true,
-    "fields": {
-      "visibility": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "visibility_modifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "declaration_block",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "visibility_modifier",
-    "named": true,
-    "fields": {
-      "recipient": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "string_literal",
-            "named": true
-          }
-        ]
-      }
     }
   },
   {
@@ -9537,14 +9293,6 @@
   },
   {
     "type": "#pattern",
-    "named": false
-  },
-  {
-    "type": "#private",
-    "named": false
-  },
-  {
-    "type": "#public",
     "named": false
   },
   {
