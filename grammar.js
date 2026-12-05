@@ -751,11 +751,24 @@ module.exports = grammar({
           seq(
             field("name", $.binding_list),
             ":",
-            field("type", choice($.variadic_type, $._type)),
+            field("type", choice($.variadic_type, $.refined_constructor_pattern, $._type)),
             optional(seq("=", field("default", $._expression))),
           ),
         ),
       ),
+
+    // `$F/((K) -> type)(X)`: a refined constructor binder applied to
+    // arguments. Only a parameter's type is a pattern, so only it takes this
+    // form, and the `(` right after the refinement is a token of its own.
+    refined_constructor_pattern: ($) =>
+      seq(
+        field("binder", $.refined_binder),
+        field("refinement", $.parenthesized_type),
+        token.immediate("("),
+        commaSep1(field("argument", $._type)),
+        ")",
+      ),
+
     binding_list: ($) =>
       choice(
         seq($._binding_name, repeat(seq(",", $._binding_name))),

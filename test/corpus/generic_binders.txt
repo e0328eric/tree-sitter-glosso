@@ -338,3 +338,56 @@ kinds :: (f: $P/((A) -> B)) -> ssize { return 0; }
       (block
         (return_statement
           (integer_literal))))))
+
+================================================================================
+Refined constructor binder with arguments
+================================================================================
+
+remake :: (x: $F/(($K) -> type)($X), #comptime y: K) -> F(y) {
+    out: F(y);
+    return out;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (refined_constructor_pattern
+            (refined_binder)
+            (parenthesized_type
+              (function_type
+                (type_element
+                  (generic_type_variable
+                    (identifier)))
+                (arrow)
+                (named_type
+                  (identifier))))
+            (generic_type_variable
+              (identifier))))
+        (comptime_parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (generic_type
+        (identifier)
+        (named_type
+          (identifier)))
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (named_type
+              (identifier))))
+        (return_statement
+          (identifier))))))

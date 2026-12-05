@@ -5209,6 +5209,10 @@
             "named": true
           },
           {
+            "type": "refined_constructor_pattern",
+            "named": true
+          },
+          {
             "type": "variadic_type",
             "named": true
           }
@@ -7209,6 +7213,42 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "refined_constructor_pattern",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "_type",
+            "named": true
+          }
+        ]
+      },
+      "binder": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "refined_binder",
+            "named": true
+          }
+        ]
+      },
+      "refinement": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "parenthesized_type",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
