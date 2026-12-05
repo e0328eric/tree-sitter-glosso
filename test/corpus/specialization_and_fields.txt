@@ -1,16 +1,16 @@
 ==================
-function specialization blocks and conditions
+function where blocks and conditions
 ==================
 
-force_int :: (value: $T) -> T #specialize {
+force_int :: (value: $T) -> T where {
   T = s64;
   return true;
 } { return value; }
 
-identity :: (value: $T) -> T #specialize true { return value; }
+identity :: (value: $T) -> T where true { return value; }
 
 read_foo :: (value: $T) -> s64
-  #specialize #meaningful { T,,foo; } { return value.foo; }
+  where #meaningful { T,,foo; } { return value.foo; }
 
 ---
 
@@ -28,7 +28,7 @@ read_foo :: (value: $T) -> s64
       (arrow)
       (named_type
         (identifier))
-      (specialize_directive
+      (where_clause
         (block
           (assignment_statement
             (identifier)
@@ -51,7 +51,7 @@ read_foo :: (value: $T) -> s64
       (arrow)
       (named_type
         (identifier))
-      (specialize_directive
+      (where_clause
         (boolean_literal))
       (block
         (return_statement
@@ -69,7 +69,7 @@ read_foo :: (value: $T) -> s64
       (arrow)
       (named_type
         (identifier))
-      (specialize_directive
+      (where_clause
         (meaningful_expression
           (block
             (expression_statement
@@ -87,13 +87,13 @@ read_foo :: (value: $T) -> s64
 struct specialization blocks and conditions
 ==================
 
-Box :: struct #specialize {
+Box :: struct where {
   T = s64;
   return true;
 } { value: $T; }
 
-Container :: struct #specialize true { value: $T; }
-Checked :: struct #specialize #meaningful { T,,foo; } { value: $T; }
+Container :: struct where true { value: $T; }
+Checked :: struct where #meaningful { T,,foo; } { value: $T; }
 
 ---
 
@@ -102,42 +102,39 @@ Checked :: struct #specialize #meaningful { T,,foo; } { value: $T; }
     (declaration_name
       (identifier))
     (struct_declaration
-      (struct_modifier
-        (specialize_directive
+      (where_clause
+        (block
+          (assignment_statement
+            (identifier)
+            (identifier))
+          (return_statement
+            (boolean_literal))))
+      (struct_field
+        (identifier)
+        (generic_type_variable
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (where_clause
+        (boolean_literal))
+      (struct_field
+        (identifier)
+        (generic_type_variable
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (where_clause
+        (meaningful_expression
           (block
-            (assignment_statement
-              (identifier)
-              (identifier))
-            (return_statement
-              (boolean_literal)))))
-      (struct_field
-        (identifier)
-        (generic_type_variable
-          (identifier)))))
-  (named_declaration
-    (declaration_name
-      (identifier))
-    (struct_declaration
-      (struct_modifier
-        (specialize_directive
-          (boolean_literal)))
-      (struct_field
-        (identifier)
-        (generic_type_variable
-          (identifier)))))
-  (named_declaration
-    (declaration_name
-      (identifier))
-    (struct_declaration
-      (struct_modifier
-        (specialize_directive
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (scoped_name_suffix
-                    (identifier))))))))
+            (expression_statement
+              (postfix_expression
+                (identifier)
+                (scoped_name_suffix
+                  (identifier)))))))
       (struct_field
         (identifier)
         (generic_type_variable

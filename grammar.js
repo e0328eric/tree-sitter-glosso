@@ -557,7 +557,9 @@ module.exports = grammar({
     struct_declaration: ($) =>
       seq(
         "struct",
+        optional(field("parameters", $.type_header)),
         repeat($.struct_modifier),
+        repeat($.where_clause),
         "{",
         repeat(choice($.struct_field, $.empty_field)),
         "}",
@@ -568,7 +570,6 @@ module.exports = grammar({
         "#c_call",
         "#packed",
         $.align_directive,
-        $.specialize_directive,
         $.derive_directive,
         $.magic_directive,
       ),
@@ -623,9 +624,24 @@ module.exports = grammar({
         ";",
       ),
 
+    // `struct(T: type, #comptime N: s32 = 64)`: the compile-time parameters
+    // of a generic struct or union (generic-binders 3.4).
+    type_header: ($) =>
+      seq("(", commaSep1($.type_header_parameter), ")"),
+
+    type_header_parameter: ($) =>
+      seq(
+        optional("#comptime"),
+        field("name", $.identifier),
+        ":",
+        field("type", $._type),
+        optional(seq("=", field("default", $._expression))),
+      ),
+
     union_declaration: ($) =>
       seq(
         "union",
+        optional(field("parameters", $.type_header)),
         repeat(choice("#raw", $.derive_directive, $.magic_directive)),
         "{",
         repeat($.union_field),
@@ -775,7 +791,6 @@ module.exports = grammar({
     _function_non_bodyless_modifier: ($) =>
       choice(
         $.operator_directive,
-        $.specialize_directive,
         $.expand_directive,
         "#c_call",
         "#no_context",
@@ -796,13 +811,14 @@ module.exports = grammar({
 
     inline_modifier: (_) => choice("always", "never"),
 
-    where_clause: ($) => seq("where", field("condition", $._expression)),
-
-    specialize_directive: ($) =>
+    // `where e`, the compile-time block `where { ... }` (which replaced
+    // `#specialize`) and its short form `where N :: e`.
+    where_clause: ($) =>
       seq(
-        "#specialize",
+        "where",
         choice(
           field("body", $.block),
+          prec(2, seq(field("name", $.identifier), "::", field("value", $._expression))),
           field("condition", $._expression),
         ),
       ),
@@ -1557,6 +1573,7 @@ module.exports = grammar({
         $.tuple_type,
         $.parenthesized_type,
         $.generic_type_variable,
+        $.refined_type_variable,
         $.context_type,
         $.self_type,
         $.never_type,
@@ -1630,7 +1647,34 @@ module.exports = grammar({
         ),
       ),
 
-    generic_type_variable: ($) => seq("$", field("name", $.identifier)),
+    // `$X/P`: a binder refined by a pattern on it or on its kind
+    // (`$F/((A) -> B)(X)`, `$A/Matrix($T, 2, $N)`). `$X/` is one token, so
+    // the `/` never competes with division.
+    refined_type_variable: ($) =>
+      prec.right(
+        seq(
+          field("binder", $.refined_binder),
+          field("refinement", choice(
+            $.parenthesized_type,
+            $.matrix_type,
+            $.simd_type,
+            $.generic_type,
+            $.named_type,
+          )),
+        ),
+      ),
+
+    refined_binder: (_) => token(prec(1, /\$[A-Za-z_][A-Za-z0-9_]*\//)),
+
+    // `$T` and a constructor binder `$F(A, B)`.
+    generic_type_variable: ($) =>
+      prec.right(
+        seq(
+          "$",
+          field("name", $.identifier),
+          optional(seq("(", commaSep1(field("argument", $._type)), ")")),
+        ),
+      ),
 
     matrix_type: ($) =>
       prec(
@@ -1655,7 +1699,7 @@ module.exports = grammar({
           "(",
           field("element", $._type),
           ",",
-          field("lanes", $.integer_literal),
+          field("lanes", choice($.generic_type_variable, $._array_length)),
           ")",
         ),
       ),
@@ -1664,6 +1708,7 @@ module.exports = grammar({
       choice(
         $.integer_literal,
         $.identifier,
+        $.generic_type_variable,
         seq("-", $.integer_literal),
       ),
 
@@ -1682,6 +1727,7 @@ module.exports = grammar({
             choice(
               "..",
               alias("_", $.type_hole),
+              $.generic_type_variable,
               $._array_length,
             ),
           ),
@@ -1768,7 +1814,8 @@ module.exports = grammar({
         seq(
           field("name", $.type_identifier),
           "(",
-          commaSep1($._type),
+          // A value argument of a parameter header: `Ring(s32, 8)`.
+          commaSep1(choice($._type, $.integer_literal, $.float_literal)),
           ")",
           repeat(seq(".", field("member", choice($.identifier, $.code_splice_identifier)))),
         ),

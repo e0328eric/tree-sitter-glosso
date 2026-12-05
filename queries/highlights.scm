@@ -42,7 +42,6 @@
   "#aos"
   "#soa"
   "#operator"
-  "#specialize"
   "#expand"
   "#magic"
   "#foreign"
@@ -147,6 +146,11 @@
   ] @type)
 (instance_declaration
   class: (identifier) @type)
+
+(refined_binder) @type
+
+(type_header_parameter
+  name: (identifier) @type)
 
 ; Keep this list aligned with `parser_builtin_type_name` in ../glosso.
 (

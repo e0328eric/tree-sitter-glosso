@@ -1,0 +1,340 @@
+==================
+length, lane and dimension binders
+==================
+
+sum :: (a: [$N]$T) -> T { return a[0]; }
+lanes :: (v: Simd($T, $N)) -> ssize { return N; }
+square :: (m: Matrix($T, $N, N)) -> ssize { return N; }
+w :: Simd(f32, L);
+
+---
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (array_type
+            (generic_type_variable
+              (identifier))
+            (generic_type_variable
+              (identifier)))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (postfix_expression
+            (identifier)
+            (index_suffix
+              (integer_literal)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (simd_type
+            (generic_type_variable
+              (identifier))
+            (generic_type_variable
+              (identifier)))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (matrix_type
+            (generic_type_variable
+              (identifier))
+            (type_dimension
+              (generic_type_variable
+                (identifier)))
+            (type_dimension
+              (identifier)))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (postfix_expression
+        (identifier)
+        (argument_list
+          (identifier)
+          (identifier))))))
+
+==================
+where blocks and short form
+==================
+
+tail :: (a: [$M]$T) -> [$N]T where { if M >= 1 N :: M - 1; } { return a; }
+widen :: (a: [$M]$T) -> [$W]T where W :: M * 2 { return a; }
+Box :: struct where { T = s64; } { value: $T; }
+
+---
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (array_type
+            (generic_type_variable
+              (identifier))
+            (generic_type_variable
+              (identifier)))))
+      (arrow)
+      (array_type
+        (generic_type_variable
+          (identifier))
+        (named_type
+          (identifier)))
+      (where_clause
+        (block
+          (if_statement
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer_literal))
+            (variable_declaration
+              (binding_list
+                (identifier))
+              (binary_expression
+                (identifier)
+                (operator)
+                (integer_literal))))))
+      (block
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (array_type
+            (generic_type_variable
+              (identifier))
+            (generic_type_variable
+              (identifier)))))
+      (arrow)
+      (array_type
+        (generic_type_variable
+          (identifier))
+        (named_type
+          (identifier)))
+      (where_clause
+        (identifier)
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer_literal)))
+      (block
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (where_clause
+        (block
+          (assignment_statement
+            (identifier)
+            (identifier))))
+      (struct_field
+        (identifier)
+        (generic_type_variable
+          (identifier))))))
+
+==================
+struct and union parameter headers
+==================
+
+Ring :: struct(T: type, #comptime N: s32 = 64) { items: [N]T; }
+Slot :: union(T: type, #comptime N: s32) { inline: [N]T; empty: void; }
+r: Ring(u8, 8);
+g: Gain(2.0);
+
+---
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (type_header
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier)))
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier))
+          (integer_literal)))
+      (struct_field
+        (identifier)
+        (array_type
+          (identifier)
+          (named_type
+            (identifier))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (union_declaration
+      (type_header
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier)))
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier))))
+      (union_field
+        (identifier)
+        (array_type
+          (identifier)
+          (named_type
+            (identifier))))
+      (union_field
+        (identifier)
+        (named_type
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (named_type
+          (identifier))
+        (integer_literal))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (float_literal)))))
+
+==================
+constructor binders and refinements
+==================
+
+twice :: (fa: $F($A), f: (A) -> A) -> F(A) where Functor(F) { return fa; }
+rows2 :: (m: $M/Matrix($T, 2, $N)) -> ssize { return N; }
+kinds :: (f: $P/((A) -> B)) -> ssize { return 0; }
+
+---
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type_variable
+            (identifier)
+            (generic_type_variable
+              (identifier))))
+        (parameter
+          (binding_list
+            (identifier))
+          (function_type
+            (type_element
+              (named_type
+                (identifier)))
+            (arrow)
+            (named_type
+              (identifier)))))
+      (arrow)
+      (generic_type
+        (identifier)
+        (named_type
+          (identifier)))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (block
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (refined_type_variable
+            (refined_binder)
+            (matrix_type
+              (generic_type_variable
+                (identifier))
+              (type_dimension
+                (integer_literal))
+              (type_dimension
+                (generic_type_variable
+                  (identifier)))))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (refined_type_variable
+            (refined_binder)
+            (parenthesized_type
+              (function_type
+                (type_element
+                  (named_type
+                    (identifier)))
+                (arrow)
+                (named_type
+                  (identifier)))))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (integer_literal))))))
