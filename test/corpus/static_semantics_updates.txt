@@ -90,9 +90,11 @@ main :: () {
         (if_statement
           (boolean_literal)
           (expression_statement
-            (if_call_start)
-            (if_call_arguments)
-            (try_operator)))
+            (postfix_expression
+              (postfix_expression
+                (identifier)
+                (argument_list))
+              (try_operator))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -125,23 +127,21 @@ main :: () {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (or_pattern
-                (pattern_postfix_expression
-                  (pattern_binding
-                    (identifier))
-                  (pattern_argument_list
-                    (pattern_binding
-                      (identifier))))
-                (pattern_postfix_expression
-                  (pattern_binding
-                    (identifier))
-                  (pattern_argument_list
-                    (pattern_binding
-                      (identifier)))))
+              (binary_expression
+                (postfix_expression
+                  (identifier)
+                  (argument_list
+                    (identifier)))
+                (operator)
+                (postfix_expression
+                  (identifier)
+                  (argument_list
+                    (identifier))))
               (identifier)))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments)))
+            (postfix_expression
+              (identifier)
+              (argument_list))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -155,22 +155,23 @@ main :: () {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (pattern_binding
+              (binary_expression
                 (identifier)
-                (binding_operator)
-                (struct_pattern
-                  (struct_pattern_field
+                (operator)
+                (struct_literal
+                  (struct_literal_field
                     (identifier)
-                    (range_pattern
+                    (range_expression
                       (integer_literal)
                       (range_operator)
                       (integer_literal)))
-                  (struct_pattern_field
+                  (struct_literal_field
                     (pattern_rest))))
               (identifier)))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments)))
+            (postfix_expression
+              (identifier)
+              (argument_list))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -185,20 +186,19 @@ main :: () {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (slice_pattern
-                (pattern_binding
-                  (identifier))
+              (array_literal
+                (identifier)
                 (pattern_rest)
-                (pattern_binding
-                  (identifier)))
+                (identifier))
               (postfix_expression
                 (identifier)
                 (index_suffix
                   (range_expression
                     (range_operator))))))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments)))
+            (postfix_expression
+              (identifier)
+              (argument_list))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -226,12 +226,10 @@ main :: () {
             (identifier)
             (operator)
             (pattern_case_clause
-              (pattern_postfix_expression
-                (pattern_binding
-                  (identifier))
-                (pattern_argument_list
-                  (pattern_binding
-                    (identifier))))
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier)))
               (binary_expression
                 (identifier)
                 (operator)

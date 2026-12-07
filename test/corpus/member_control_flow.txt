@@ -23,9 +23,12 @@ main :: () {
             (range_operator)
             (identifier))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments
-              (integer_literal))))
+            (postfix_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (argument_list
+                (integer_literal)))))
         (for_statement
           (identifier)
           (range_expression
@@ -33,7 +36,13 @@ main :: () {
             (range_operator)
             (identifier))
           (assignment_statement
-            (if_assignment_start)
+            (postfix_expression
+              (identifier)
+              (index_suffix
+                (postfix_expression
+                  (identifier)
+                  (index_suffix
+                    (identifier)))))
             (integer_literal)))
         (for_statement
           (identifier)
@@ -42,7 +51,21 @@ main :: () {
             (range_operator)
             (identifier))
           (assignment_statement
-            (if_assignment_start)
+            (postfix_expression
+              (postfix_expression
+                (postfix_expression
+                  (postfix_expression
+                    (postfix_expression
+                      (identifier))
+                    (identifier))
+                  (index_suffix
+                    (postfix_expression
+                      (identifier)
+                      (index_suffix
+                        (identifier)))))
+                (identifier))
+              (index_suffix
+                (identifier)))
             (integer_literal)))))))
 
 ==================
@@ -66,18 +89,20 @@ poll :: () {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (optional_pattern
+              (unary_expression
                 (prefix_operator)
-                (pattern_binding
-                  (identifier)))
+                (identifier))
               (postfix_expression
                 (identifier)
                 (identifier))))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments
-              (identifier)
-              (identifier))))))))
+            (postfix_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (argument_list
+                (identifier)
+                (identifier)))))))))
 
 ==================
 unbraced static condition branches with member calls
@@ -159,7 +184,7 @@ Record ::: {
 
 (source_file
   (inherent_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (inherent_method
       (identifier)
@@ -300,8 +325,7 @@ generate :: () {
           (code_expression
             (code_block
               (instance_declaration
-                (type_constructor_pattern
-                  (code_splice_identifier))
+                (code_splice_identifier)
                 (identifier)
                 (instance_method
                   (declaration_name

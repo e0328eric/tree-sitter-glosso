@@ -3,10 +3,16 @@
 enum TokenType {
   SYMBOLIC_SUFFIX_OPERATOR,
   COMMENT,
+  SWITCH_ELSE,
 };
 
 static bool is_space(int32_t c) {
   return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\v' || c == '\f';
+}
+
+static bool is_word_char(int32_t c) {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+         c == '_' || c >= 0x80;
 }
 
 static bool is_operator(int32_t c) {
@@ -72,10 +78,30 @@ void tree_sitter_glosso_external_scanner_deserialize(void *payload, const char *
   (void)length;
 }
 
+// `else;` is a switch's default arm. Where an arm may end, an `else` that a
+// `;` follows (past any trivia) is returned as its own token, so a pending
+// `if` statement ends before it instead of taking it as its `else`.
+static bool scan_switch_else(TSLexer *lexer) {
+  static const char word[] = "else";
+  for (const char *c = word; *c; c++) {
+    if (lexer->lookahead != *c) return false;
+    lexer->advance(lexer, false);
+  }
+  if (is_word_char(lexer->lookahead)) return false;
+  lexer->mark_end(lexer);
+  if (!skip_trivia(lexer) || lexer->lookahead != ';') return false;
+  lexer->result_symbol = SWITCH_ELSE;
+  return true;
+}
+
 bool tree_sitter_glosso_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
-  if (!valid_symbols[COMMENT] && !valid_symbols[SYMBOLIC_SUFFIX_OPERATOR]) return false;
+  if (!valid_symbols[COMMENT] && !valid_symbols[SYMBOLIC_SUFFIX_OPERATOR] && !valid_symbols[SWITCH_ELSE]) {
+    return false;
+  }
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+
+  if (valid_symbols[SWITCH_ELSE] && lexer->lookahead == 'e') return scan_switch_else(lexer);
 
   int32_t first = lexer->lookahead;
   if (!is_operator(first)) return false;

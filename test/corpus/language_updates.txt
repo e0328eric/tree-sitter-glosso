@@ -75,12 +75,12 @@ main :: () {
         (variable_declaration
           (binding_list
             (identifier))
-          (matrix_type
+          (generic_type
+            (identifier)
             (named_type
               (identifier))
-            (type_dimension
-              (integer_literal))
-            (type_dimension
+            (integer_literal)
+            (named_type
               (identifier)))
           (array_literal
             (float_literal)
@@ -91,6 +91,7 @@ main :: () {
           (binding_list
             (identifier))
           (simd_type
+            (identifier)
             (named_type
               (identifier))
             (integer_literal))
@@ -202,21 +203,19 @@ main :: () {
           (named_type
             (identifier))))))
   (instance_declaration
-    (type_constructor_pattern
-      (tuple_type_constructor_pattern
-        (type_constructor_pattern
-          (array_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))))
-        (type_constructor_pattern
-          (function_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))
-            (arrow)
-            (type_constructor_pattern
-              (identifier))))))
+    (tuple_type
+      (type_element
+        (array_type
+          (generic_type_variable
+            (identifier))))
+      (type_element
+        (function_type
+          (type_element
+            (generic_type_variable
+              (identifier)))
+          (arrow)
+          (named_type
+            (identifier)))))
     (identifier)
     (where_clause
       (postfix_expression
@@ -379,7 +378,10 @@ main :: () {
               (identifier)
               (identifier)))
           (assignment_statement
-            (if_assignment_start)
+            (postfix_expression
+              (identifier)
+              (index_suffix
+                (identifier)))
             (identifier)))))))
 
 ==================

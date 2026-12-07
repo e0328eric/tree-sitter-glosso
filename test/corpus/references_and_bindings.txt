@@ -294,7 +294,7 @@ SPLICED :: #pattern #insert LOW;
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (integer_literal)
           (range_operator)
           (integer_literal)))))
@@ -303,7 +303,7 @@ SPLICED :: #pattern #insert LOW;
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (range_operator)
           (integer_literal)))))
   (named_declaration
@@ -311,7 +311,7 @@ SPLICED :: #pattern #insert LOW;
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (integer_literal)
           (range_operator)))))
   (named_declaration
@@ -319,13 +319,12 @@ SPLICED :: #pattern #insert LOW;
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (pattern_postfix_expression
-          (pattern_binding
-            (identifier))
-          (struct_pattern
-            (struct_pattern_field
+        (postfix_expression
+          (identifier)
+          (struct_literal
+            (struct_literal_field
               (identifier)
-              (slice_pattern
+              (array_literal
                 (boolean_literal)
                 (pattern_rest))))))))
   (named_declaration
@@ -366,7 +365,7 @@ entry :: (x: s64) -> s64 {
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (unary_expression
             (prefix_operator)
             (integer_literal))
@@ -393,7 +392,7 @@ entry :: (x: s64) -> s64 {
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (binary_expression
             (identifier)
             (operator)
@@ -408,7 +407,7 @@ entry :: (x: s64) -> s64 {
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (identifier)
           (range_operator)
           (identifier)))))
@@ -417,7 +416,7 @@ entry :: (x: s64) -> s64 {
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (parenthesized_expression
             (binary_expression
               (identifier)
@@ -430,7 +429,7 @@ entry :: (x: s64) -> s64 {
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (parenthesized_expression
             (binary_expression
               (binary_expression
@@ -452,7 +451,7 @@ entry :: (x: s64) -> s64 {
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (range_pattern
+        (range_expression
           (identifier)
           (range_operator)
           (parenthesized_expression
@@ -465,13 +464,14 @@ entry :: (x: s64) -> s64 {
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (or_pattern
-          (range_pattern
-            (integer_literal)
-            (range_operator)
-            (integer_literal))
-          (range_pattern
-            (integer_literal)
+        (range_expression
+          (integer_literal)
+          (range_operator)
+          (range_expression
+            (binary_expression
+              (integer_literal)
+              (operator)
+              (integer_literal))
             (range_operator)
             (integer_literal))))))
   (named_declaration
@@ -494,7 +494,7 @@ entry :: (x: s64) -> s64 {
             (integer_literal))
           (operator)
           (pattern_case_clause
-            (range_pattern
+            (range_expression
               (range_operator)
               (unary_expression
                 (prefix_operator)
@@ -504,7 +504,7 @@ entry :: (x: s64) -> s64 {
                 (prefix_operator)
                 (integer_literal))))
           (pattern_case_clause
-            (range_pattern
+            (range_expression
               (integer_literal)
               (range_operator))
             (return_statement
@@ -512,7 +512,7 @@ entry :: (x: s64) -> s64 {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (range_pattern
+              (range_expression
                 (integer_literal)
                 (range_operator)
                 (integer_literal))
@@ -677,9 +677,10 @@ Constant_Bitwise :: #pattern == (LOW | HIGH);
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (optional_pattern
+        (unary_expression
           (prefix_operator)
-          (pointer_pattern
+          (unary_expression
+            (prefix_operator)
             (identifier))))))
   (named_declaration
     (declaration_name
@@ -728,28 +729,18 @@ Constant_Bitwise :: #pattern == (LOW | HIGH);
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (pointer_pattern
+        (unary_expression
+          (prefix_operator)
           (identifier)))))
   (named_declaration
     (declaration_name
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (pattern_postfix_expression
-          (shorthand_member_pattern
+        (postfix_expression
+          (shorthand_member_expression
             (identifier))
-          (pattern_argument_list
-            (pointer_pattern
-              (identifier)))))))
-  (named_declaration
-    (declaration_name
-      (identifier))
-    (constant_declaration_body
-      (pattern_quote_expression
-        (pattern_postfix_expression
-          (shorthand_member_pattern
-            (identifier))
-          (pattern_argument_list
+          (argument_list
             (unary_expression
               (prefix_operator)
               (identifier)))))))
@@ -758,42 +749,55 @@ Constant_Bitwise :: #pattern == (LOW | HIGH);
       (identifier))
     (constant_declaration_body
       (pattern_quote_expression
-        (or_pattern
-          (pattern_postfix_expression
-            (pattern_postfix_expression
-              (pattern_postfix_expression
-                (pattern_postfix_expression
-                  (pattern_postfix_expression
-                    (pattern_postfix_expression
-                      (pattern_postfix_expression
-                        (pattern_binding
-                          (identifier))
+        (postfix_expression
+          (shorthand_member_expression
+            (identifier))
+          (argument_list
+            (unary_expression
+              (prefix_operator)
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (pattern_quote_expression
+        (binary_expression
+          (postfix_expression
+            (postfix_expression
+              (postfix_expression
+                (postfix_expression
+                  (postfix_expression
+                    (postfix_expression
+                      (postfix_expression
+                        (identifier)
                         (identifier))
                       (identifier))
                     (identifier))
                   (identifier))
                 (identifier))
               (identifier))
-            (pattern_argument_list
-              (pointer_pattern
+            (argument_list
+              (unary_expression
+                (prefix_operator)
                 (identifier))))
-          (pattern_postfix_expression
-            (pattern_postfix_expression
-              (pattern_postfix_expression
-                (pattern_postfix_expression
-                  (pattern_postfix_expression
-                    (pattern_postfix_expression
-                      (pattern_postfix_expression
-                        (pattern_binding
-                          (identifier))
+          (operator)
+          (postfix_expression
+            (postfix_expression
+              (postfix_expression
+                (postfix_expression
+                  (postfix_expression
+                    (postfix_expression
+                      (postfix_expression
+                        (identifier)
                         (identifier))
                       (identifier))
                     (identifier))
                   (identifier))
                 (identifier))
               (identifier))
-            (pattern_argument_list
-              (pointer_pattern
+            (argument_list
+              (unary_expression
+                (prefix_operator)
                 (identifier))))))))
   (named_declaration
     (declaration_name

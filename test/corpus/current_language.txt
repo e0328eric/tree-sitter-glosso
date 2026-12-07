@@ -303,8 +303,12 @@ main :: () {
             (integer_literal))
           (assignment_statement
             (postfix_expression
-              (if_call_start)
-              (if_call_arguments)
+              (postfix_expression
+                (postfix_expression
+                  (postfix_expression
+                    (identifier)
+                    (identifier))
+                  (argument_list)))
               (index_suffix
                 (identifier)))
             (identifier)))
@@ -316,8 +320,12 @@ main :: () {
             (integer_literal))
           (assignment_statement
             (postfix_expression
-              (if_call_start)
-              (if_call_arguments)
+              (postfix_expression
+                (postfix_expression
+                  (postfix_expression
+                    (identifier)
+                    (identifier))
+                  (argument_list)))
               (index_suffix
                 (identifier)))
             (assignment_operator)
@@ -328,8 +336,11 @@ main :: () {
             (argument_list))
           (assignment_statement
             (postfix_expression
-              (if_call_start)
-              (if_call_arguments)
+              (postfix_expression
+                (postfix_expression
+                  (identifier)
+                  (identifier))
+                (argument_list))
               (identifier))
             (integer_literal)))))))
 
@@ -355,10 +366,11 @@ doubled :: (#comptime field: str) -> Code {
       (identifier))
     (constant_declaration_body
       (code_expression
-        (assignment_statement
-          (identifier)
-          (assignment_operator)
-          (integer_literal)))))
+        (expression_statement
+          (assignment_expression
+            (identifier)
+            (assignment_operator)
+            (integer_literal))))))
   (named_declaration
     (declaration_name
       (identifier))

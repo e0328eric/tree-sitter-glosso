@@ -1,6 +1,6 @@
-==================
+================================================================================
 aggregate magic and returns twice
-==================
+================================================================================
 
 Context_Storage :: struct #magic "jump_context_storage_struct" {}
 Payload :: union #raw #magic "payload_union" {}
@@ -13,7 +13,7 @@ main :: () {
   object := Create();
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
@@ -71,9 +71,9 @@ main :: () {
             (identifier)
             (argument_list)))))))
 
-==================
+================================================================================
 structured inline assembly
-==================
+================================================================================
 
 assemble :: (value: u64, destination: u64) {
   current := value;
@@ -86,7 +86,7 @@ assemble :: (value: u64, destination: u64) {
   }
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
@@ -139,19 +139,17 @@ assemble :: (value: u64, destination: u64) {
               (structured_asm_clobber_kind)
               (structured_asm_clobber_kind))))))))
 
-==================
+================================================================================
 nonlocal labels and quoted operator calls
-==================
+================================================================================
 
 main :: () {
   target := worker,,'entry;
   generic_target := worker(s64),,'task;
-  first := values Slice,,[0];
-  total := 1 Num,,+ 2;
   '[]='(values, 0, total);
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
@@ -177,24 +175,6 @@ main :: () {
                 (identifier)))
             (nonlocal_label_suffix
               (label))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (postfix_expression
-            (identifier)
-            (qualified_index_suffix
-              (identifier)
-              (index_suffix
-                (integer_literal)))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (binary_expression
-            (integer_literal)
-            (qualified_operator
-              (identifier)
-              (operator))
-            (integer_literal)))
         (expression_statement
           (postfix_expression
             (quoted_operator)
@@ -203,9 +183,31 @@ main :: () {
               (integer_literal)
               (identifier))))))))
 
-==================
+================================================================================
+removed qualified index
+:error
+================================================================================
+
+main :: () { first := values Slice,,[0]; }
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+removed qualified operator
+:error
+================================================================================
+
+main :: () { total := 1 Num,,+ 2; }
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
 single line calls and else if
-==================
+================================================================================
 
 main :: () {
   if ready invoke(
@@ -215,7 +217,7 @@ main :: () {
   else if (first & 16#f8) == 16#f0 wanted = 4;
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
@@ -227,9 +229,10 @@ main :: () {
         (if_statement
           (identifier)
           (expression_statement
-            (if_call_start)
-            (if_call_arguments
-              (identifier))))
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (identifier)))))
         (if_statement
           (binary_expression
             (parenthesized_expression
@@ -240,7 +243,7 @@ main :: () {
             (operator)
             (integer_literal))
           (assignment_statement
-            (if_assignment_start)
+            (identifier)
             (integer_literal))
           (if_statement
             (binary_expression
@@ -252,7 +255,7 @@ main :: () {
               (operator)
               (integer_literal))
             (assignment_statement
-              (if_assignment_start)
+              (identifier)
               (integer_literal))
             (if_statement
               (binary_expression
@@ -264,5 +267,5 @@ main :: () {
                 (operator)
                 (integer_literal))
               (assignment_statement
-                (if_assignment_start)
+                (identifier)
                 (integer_literal)))))))))

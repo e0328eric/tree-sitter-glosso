@@ -565,10 +565,11 @@ main :: () -> int {
             (operator)
             (integer_literal))
           (assignment_statement
-            (if_assignment_start)
-            (binary_expression
+            (identifier)
+            (assignment_operator)
+            (assignment_expression
               (identifier)
-              (operator)
+              (assignment_operator)
               (identifier))))
         (if_statement
           (unary_expression
@@ -584,7 +585,7 @@ main :: () -> int {
             (operator)
             (integer_literal))
           (assignment_statement
-            (if_assignment_start)
+            (identifier)
             (integer_literal))
           (if_statement
             (binary_expression
@@ -592,10 +593,10 @@ main :: () -> int {
               (operator)
               (integer_literal))
             (assignment_statement
-              (if_assignment_start)
+              (identifier)
               (integer_literal))
             (assignment_statement
-              (if_assignment_start)
+              (identifier)
               (binary_expression
                 (identifier)
                 (operator)
@@ -722,13 +723,13 @@ main :: () {
         (variable_declaration
           (binding_list
             (identifier))
-          (binary_expression
+          (assignment_expression
+            (identifier)
+            (assignment_operator)
             (binary_expression
-              (identifier)
+              (integer_literal)
               (operator)
-              (integer_literal))
-            (operator)
-            (integer_literal)))))))
+              (integer_literal))))))))
 
 ==================
 function directive order and Never return type
@@ -942,21 +943,18 @@ main :: () {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (pattern_postfix_expression
-                (pattern_binding
-                  (identifier))
-                (struct_pattern
-                  (struct_pattern_field
+              (postfix_expression
+                (identifier)
+                (struct_literal
+                  (struct_literal_field
                     (identifier)
-                    (pattern_postfix_expression
-                      (pattern_postfix_expression
-                        (pattern_binding
-                          (identifier))
+                    (postfix_expression
+                      (postfix_expression
+                        (identifier)
                         (identifier))
-                      (pattern_argument_list
-                        (pattern_binding
-                          (identifier)))))
-                  (struct_pattern_field
+                      (argument_list
+                        (identifier))))
+                  (struct_literal_field
                     (pattern_rest))))
               (identifier)))
           (block
@@ -967,27 +965,26 @@ main :: () {
                   (string_literal)
                   (identifier))))))
         (if_statement
-          (pattern_test_expression
-            (pattern_arm
-              (pattern_postfix_expression
-                (pattern_binding
-                  (identifier))
-                (struct_pattern
-                  (struct_pattern_field
-                    (identifier)
-                    (shorthand_member_pattern
-                      (identifier)))
-                  (struct_pattern_field
-                    (pattern_rest))))
-              (binary_expression
-                (binary_expression
+          (binary_expression
+            (pattern_test_expression
+              (pattern_arm
+                (postfix_expression
                   (identifier)
-                  (operator)
-                  (postfix_expression
-                    (identifier)
-                    (identifier)))
-                (operator)
-                (integer_literal))))
+                  (struct_literal
+                    (struct_literal_field
+                      (identifier)
+                      (shorthand_member_expression
+                        (identifier)))
+                    (struct_literal_field
+                      (pattern_rest))))
+                (identifier)))
+            (operator)
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (operator)
+              (integer_literal)))
           (block
             (expression_statement
               (postfix_expression
@@ -998,29 +995,28 @@ main :: () {
           (pattern_test_expression
             (pattern_arm_block
               (pattern_arm
-                (pattern_postfix_expression
-                  (pattern_binding
-                    (identifier))
-                  (struct_pattern
-                    (struct_pattern_field
+                (postfix_expression
+                  (identifier)
+                  (struct_literal
+                    (struct_literal_field
                       (identifier)
-                      (pointer_pattern
+                      (unary_expression
+                        (prefix_operator)
                         (identifier)))
-                    (struct_pattern_field
+                    (struct_literal_field
                       (identifier)
                       (float_literal))
-                    (struct_pattern_field
+                    (struct_literal_field
                       (pattern_rest))))
                 (identifier))
               (pattern_arm
-                (pattern_postfix_expression
-                  (pattern_binding
-                    (identifier))
-                  (struct_pattern
-                    (struct_pattern_field
-                      (shorthand_member_pattern
+                (postfix_expression
+                  (identifier)
+                  (struct_literal
+                    (struct_literal_field
+                      (shorthand_member_expression
                         (identifier)))
-                    (struct_pattern_field
+                    (struct_literal_field
                       (pattern_rest))))
                 (identifier))))
           (block
@@ -1033,19 +1029,17 @@ main :: () {
           (identifier)
           (operator)
           (pattern_case_clause
-            (pattern_postfix_expression
-              (pattern_binding
-                (identifier))
-              (struct_pattern
-                (struct_pattern_field
+            (postfix_expression
+              (identifier)
+              (struct_literal
+                (struct_literal_field
                   (identifier)
-                  (pattern_postfix_expression
-                    (shorthand_member_pattern
+                  (postfix_expression
+                    (shorthand_member_expression
                       (identifier))
-                    (pattern_argument_list
-                      (pattern_binding
-                        (identifier)))))
-                (struct_pattern_field
+                    (argument_list
+                      (identifier))))
+                (struct_literal_field
                   (pattern_rest))))
             (expression_statement
               (postfix_expression
@@ -1060,31 +1054,28 @@ main :: () {
           (pattern_case_clause
             (pattern_arm_block
               (pattern_arm
-                (pattern_postfix_expression
-                  (pattern_binding
-                    (identifier))
-                  (struct_pattern
-                    (struct_pattern_field
+                (postfix_expression
+                  (identifier)
+                  (struct_literal
+                    (struct_literal_field
                       (identifier)
-                      (pattern_postfix_expression
-                        (shorthand_member_pattern
+                      (postfix_expression
+                        (shorthand_member_expression
                           (identifier))
-                        (pattern_argument_list
-                          (pattern_binding
-                            (identifier)))))
-                    (struct_pattern_field
+                        (argument_list
+                          (identifier))))
+                    (struct_literal_field
                       (pattern_rest))))
                 (identifier))
               (pattern_arm
-                (pattern_postfix_expression
-                  (pattern_binding
-                    (identifier))
-                  (struct_pattern
-                    (struct_pattern_field
+                (postfix_expression
+                  (identifier)
+                  (struct_literal
+                    (struct_literal_field
                       (identifier)
-                      (shorthand_member_pattern
+                      (shorthand_member_expression
                         (identifier)))
-                    (struct_pattern_field
+                    (struct_literal_field
                       (pattern_rest))))
                 (identifier)))
             (falling_statement))

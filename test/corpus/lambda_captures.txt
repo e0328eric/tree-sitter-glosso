@@ -1,0 +1,88 @@
+================================================================================
+Lambda capture lists and #mutable
+================================================================================
+
+main :: () {
+    f := |x: s64| -> bool #capture(limit, &total) { total += x; return x < limit; };
+    g := || -> s64 #capture(n = value_take(&n0)) #mutable { n += 1; return n; };
+    h := |x: s64| #capture(=, &acc) x + base;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (lambda_expression
+            (lambda_parameter_list
+              (lambda_parameter
+                (identifier)
+                (named_type
+                  (identifier))))
+            (arrow)
+            (named_type
+              (identifier))
+            (lambda_capture_list
+              (lambda_capture
+                (identifier))
+              (lambda_capture
+                (identifier)))
+            (block
+              (assignment_statement
+                (identifier)
+                (assignment_operator)
+                (identifier))
+              (return_statement
+                (binary_expression
+                  (identifier)
+                  (operator)
+                  (identifier))))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (lambda_expression
+            (lambda_parameter_list)
+            (arrow)
+            (named_type
+              (identifier))
+            (lambda_capture_list
+              (lambda_capture
+                (identifier)
+                (postfix_expression
+                  (identifier)
+                  (argument_list
+                    (unary_expression
+                      (prefix_operator)
+                      (identifier))))))
+            (mutable_directive)
+            (block
+              (assignment_statement
+                (identifier)
+                (assignment_operator)
+                (integer_literal))
+              (return_statement
+                (identifier)))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (lambda_expression
+            (lambda_parameter_list
+              (lambda_parameter
+                (identifier)
+                (named_type
+                  (identifier))))
+            (lambda_capture_list
+              (lambda_capture)
+              (lambda_capture
+                (identifier)))
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier))))))))

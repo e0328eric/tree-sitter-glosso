@@ -127,6 +127,6 @@ Foo ::: instance Bar {}
             (identifier))))
       (block)))
   (instance_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (identifier)))

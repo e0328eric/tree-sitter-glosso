@@ -74,11 +74,9 @@ main :: () {
           (named_type
             (identifier))))))
   (inherent_declaration
-    (type_constructor_pattern
-      (pointer_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (pointer_type
+      (generic_type_variable
+        (identifier)))
     (inherent_method
       (identifier)
       (function_declaration
@@ -87,21 +85,17 @@ main :: () {
             (self_expression)))
         (block))))
   (instance_declaration
-    (type_constructor_pattern
-      (array_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (array_type
+      (generic_type_variable
+        (identifier)))
     (identifier))
   (instance_declaration
-    (type_constructor_pattern
-      (array_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (many_pointer_type
+      (generic_type_variable
+        (identifier)))
     (identifier))
   (inherent_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (inherent_method
       (identifier)
@@ -151,15 +145,13 @@ main :: () {
             (identifier)
             (argument_list
               (array_type
-                (named_type
-                  (identifier))))))
+                (identifier)))))
         (expression_statement
           (postfix_expression
             (identifier)
             (argument_list
               (many_pointer_type
-                (named_type
-                  (identifier))))))
+                (identifier)))))
         (expression_statement
           (postfix_expression
             (identifier)
@@ -320,6 +312,7 @@ Rolls :: struct {
         (array_type
           (binary_expression
             (identifier)
+            (operator)
             (postfix_expression
               (identifier)
               (argument_list
@@ -335,7 +328,9 @@ Rolls :: struct {
           (binary_expression
             (binary_expression
               (identifier)
+              (operator)
               (integer_literal))
+            (operator)
             (integer_literal))
           (array_type
             (parenthesized_expression

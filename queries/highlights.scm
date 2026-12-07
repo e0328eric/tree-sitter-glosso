@@ -2,6 +2,7 @@
   "if"
   "ifx"
   "else"
+  "case"
   "while"
   "for"
   "return"
@@ -24,7 +25,9 @@
   "distinct"
 ] @keyword
 
-(modified_cast) @keyword
+(break_expression) @keyword
+(continue_expression) @keyword
+(cast_modifier) @keyword
 
 (caller_return_statement "`return" @keyword)
 (caller_defer_statement "`defer" @keyword)
@@ -38,6 +41,7 @@
   "#thread_local"
   "#library"
   "#fn_ptr"
+  "#callconv"
   "#as"
   "#empty"
   "#raw"
@@ -68,7 +72,6 @@
   "#try"
   "#minimal"
   "#falling"
-  "#meaningful"
   "#code"
   "#string"
   "#simd"
@@ -77,10 +80,17 @@
   "#disable"
   "#derive"
   "#assert"
+  "#capture"
+  "#forall"
+  "#concept"
+  "#require"
 ] @attribute
 
 (from_directive) @attribute
 (comptime_modifier) @attribute
+(mutable_directive) @attribute
+(partial_directive) @attribute
+(variable_attribute_directive) @attribute
 
 (comment) @comment
 (string_literal) @string
@@ -95,6 +105,7 @@
 (label_none_literal) @constant.builtin
 (context_expression) @constant.builtin
 (source_location_expression) @constant.builtin
+(caller_location_expression) @constant.builtin
 (context_type) @type.builtin
 (self_type) @type.builtin
 (never_type) @type.builtin
@@ -110,15 +121,16 @@
 (quoted_operator) @operator
 (operator) @operator
 (prefix_operator) @operator
+(assignment_operator) @operator
 (for_pointer_binder) @operator
 (suffix_operator) @operator
 (range_operator) @operator
-(binding_operator) @operator
 (constant_pattern_operator) @operator
 (try_operator) @operator
-(postfix_expression [".*" ".&"] @operator)
-(expression_statement [".*" ".&"] @operator)
+(pattern_rest) @operator
+(postfix_expression [".*" ".&" ".&!"] @operator)
 (enum_variant "-" @operator)
+(union_field "-" @operator)
 
 ; Types
 (named_type [
@@ -137,30 +149,45 @@
   ] @type)
 (generic_type_variable
   name: (identifier) @type)
-(type_constructor_pattern [
-  (identifier)
-  (code_splice_identifier)
-] @type)
-(generic_type_constructor_pattern
-  name: [
+(refined_binder) @type
+(forall_binder
+  name: (identifier) @type)
+(type_header_parameter
+  name: (identifier) @type)
+(instance_declaration
+  class: (identifier) @type)
+(derive_directive (identifier) @type)
+(variadic_constraint (identifier) @type)
+(calling_convention
+  name: (identifier) @constant)
+
+; A type written where a value goes is an expression; these positions still
+; name a type: a bracket type's element and the type of a typed literal.
+(array_type
+  element: [
     (identifier)
     (code_splice_identifier)
   ] @type)
-(instance_declaration
-  class: (identifier) @type)
-
-(refined_binder) @type
-
-(type_header_parameter
-  name: (identifier) @type)
+(many_pointer_type
+  element: [
+    (identifier)
+    (code_splice_identifier)
+  ] @type)
+(postfix_expression
+  type: [
+    (identifier)
+    (code_splice_identifier)
+  ] @type)
 
 ; Keep this list aligned with `parser_builtin_type_name` in ../glosso.
 (
   [
     (named_type (identifier) @type.builtin)
     (generic_type name: (identifier) @type.builtin)
-    (type_constructor_pattern (identifier) @type.builtin)
-    (generic_type_constructor_pattern name: (identifier) @type.builtin)
+    (array_type element: (identifier) @type.builtin)
+    (many_pointer_type element: (identifier) @type.builtin)
+    (postfix_expression type: (identifier) @type.builtin)
+    (argument_list (identifier) @type.builtin)
   ]
   (#any-of? @type.builtin
     "ssize" "usize" "rune" "bool"
@@ -171,6 +198,8 @@
     "u8" "u16" "u32" "u64" "u128"
     "f16" "f32" "f64" "f80" "f128"
     "c32" "c64" "c128" "c160" "c256"))
+(simd_type
+  name: (identifier) @type.builtin)
 
 (named_declaration
   name: (declaration_name [
@@ -246,13 +275,14 @@
 (union_field name: (identifier) @property)
 (enum_variant name: (identifier) @constant)
 (struct_literal_field name: (identifier) @property)
-(struct_pattern_field name: (identifier) @property)
 (shorthand_member_expression field: (identifier) @property)
-(shorthand_member_pattern field: (identifier) @property)
 (postfix_expression field: (identifier) @property)
-(expression_statement field: (identifier) @property)
-(pattern_postfix_expression field: (identifier) @property)
-(scoped_name_suffix name: (identifier) @property)
+(nonlocal_label_suffix
+  name: [
+    (identifier)
+    (code_splice_identifier)
+    (non_hygienic_identifier)
+  ] @label)
 
 ; Functions
 (named_declaration
@@ -295,21 +325,23 @@
       (identifier)
       (code_splice_identifier)
     ] @function.method.call))
-(expression_statement
-  field: [
-    (identifier)
-    (code_splice_identifier)
-  ] @function.method.call
-  . (argument_list))
+
+; A `where` condition that applies a capitalized name constrains by a class.
+((where_clause
+  condition: (postfix_expression
+    function: (identifier) @type))
+  (#match? @type "^[A-Z]"))
+((where_clause
+  condition: (binary_expression
+    [
+      left: (postfix_expression function: (identifier) @type)
+      right: (postfix_expression function: (identifier) @type)
+    ]))
+  (#match? @type "^[A-Z]"))
 
 (library_modifier) @attribute
 (inline_modifier) @attribute
 (string_modifier) @attribute
-(partial_directive) @attribute
-(pattern_rest) @operator
-(matrix_type "Matrix" @type.builtin)
-(simd_type "Simd" @type.builtin)
-(variadic_constraint (identifier) @type)
 (minimal_method (identifier) @function)
 (asm_operand_direction) @keyword
 (structured_asm_constraint_kind) @constant.builtin
@@ -324,6 +356,7 @@
 ((import_member member: (identifier) @type)
   (#match? @type "^[A-Z]"))
 (expand_directive mode: (identifier) @attribute)
+(operator_directive mode: (identifier) @attribute)
 (feature_directive feature: (identifier) @attribute)
 (region_audience ["unit" "to"] @attribute)
 (insert_scope "scope" @attribute)

@@ -1,0 +1,224 @@
+================================================================================
+cast modifiers in prefix and member casts
+================================================================================
+
+repair :: (p: *#align 16 f32, x: s32) {
+    a := cast,pun,const(*u32) p;
+    b := p.cast,align(*#align 16 f32);
+    c := cast, volatile (*volatile u32) p;
+    d := f.&.cast,pun,const(*u32);
+    e := cast,addr(uptr) p;
+    lanes: Simd(u32, 3) = acast source;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (pointer_type
+            (pointer_alignment
+              (integer_literal))
+            (named_type
+              (identifier))))
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (cast_expression
+            (cast_modifier)
+            (cast_modifier)
+            (pointer_type
+              (named_type
+                (identifier)))
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (identifier)
+            (cast_modifier)
+            (pointer_type
+              (pointer_alignment
+                (integer_literal))
+              (named_type
+                (identifier)))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (cast_expression
+            (cast_modifier)
+            (pointer_type
+              (named_type
+                (identifier)))
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (postfix_expression
+              (identifier))
+            (cast_modifier)
+            (cast_modifier)
+            (pointer_type
+              (named_type
+                (identifier)))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (cast_expression
+            (cast_modifier)
+            (named_type
+              (identifier))
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (simd_type
+            (identifier)
+            (named_type
+              (identifier))
+            (integer_literal))
+          (cast_expression
+            (identifier)))))))
+
+================================================================================
+many-pointer addresses and pointer suffixes
+================================================================================
+
+main :: () {
+    one := &!x;
+    two := &!&!x;
+    many := buffer.&!;
+    single := value.&;
+    loaded := pointer.*;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (unary_expression
+            (prefix_operator)
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (unary_expression
+            (prefix_operator)
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (identifier)))))))
+
+================================================================================
+pointer alignment attributes
+================================================================================
+
+Views :: struct {
+    lanes: *#align 16 f32;
+    named: *#align CACHE_LINE u8;
+    computed: *#align (CACHE_LINE / 2) u8;
+    qualified: *const #align 8 volatile u64;
+    many: [*]#align 4 u32;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_field
+        (identifier)
+        (pointer_type
+          (pointer_alignment
+            (integer_literal))
+          (named_type
+            (identifier))))
+      (struct_field
+        (identifier)
+        (pointer_type
+          (pointer_alignment
+            (identifier))
+          (named_type
+            (identifier))))
+      (struct_field
+        (identifier)
+        (pointer_type
+          (pointer_alignment
+            (parenthesized_expression
+              (binary_expression
+                (identifier)
+                (operator)
+                (integer_literal))))
+          (named_type
+            (identifier))))
+      (struct_field
+        (identifier)
+        (pointer_type
+          (pointer_alignment
+            (integer_literal))
+          (named_type
+            (identifier))))
+      (struct_field
+        (identifier)
+        (many_pointer_type
+          (pointer_alignment
+            (integer_literal))
+          (named_type
+            (identifier)))))))
+
+================================================================================
+a cast takes its type in parentheses
+:error
+================================================================================
+
+main :: () { value = cast #matrix .[1, 2; 3, 4]; }
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+pointer alignment is written once
+:error
+================================================================================
+
+View :: struct { lanes: *#align 16 #align 32 f32; }
+
+--------------------------------------------------------------------------------
+
+(source_file)

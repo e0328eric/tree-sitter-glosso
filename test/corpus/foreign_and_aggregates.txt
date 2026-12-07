@@ -1,0 +1,287 @@
+================================================================================
+calling conventions on signatures and variadic lists
+================================================================================
+
+Unary :: #fn_ptr (x: s32) -> s32 #callconv(.C);
+twice :: (x: s32) -> s32 #callconv(.C) { return x * 2; }
+sum :: (count: s32, args: *Va_List(.Win64)) -> s32 #foreign libc;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_pointer_type_declaration
+      (fn_ptr_parameter_list
+        (fn_ptr_parameter
+          (identifier)
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (callconv_directive
+        (calling_convention
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (callconv_directive
+        (calling_convention
+          (identifier)))
+      (block
+        (return_statement
+          (binary_expression
+            (identifier)
+            (operator)
+            (integer_literal))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier)))
+        (parameter
+          (binding_list
+            (identifier))
+          (pointer_type
+            (generic_type
+              (identifier)
+              (calling_convention
+                (identifier))))))
+      (arrow)
+      (named_type
+        (identifier))
+      (foreign_directive
+        (identifier)))))
+
+================================================================================
+SIMD lanes are compile-time expressions
+================================================================================
+
+Lanes :: struct {
+    eight: Simd(f32, 2 * 4);
+    named: Simd(u8, LANES,);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_field
+        (identifier)
+        (simd_type
+          (identifier)
+          (named_type
+            (identifier))
+          (binary_expression
+            (integer_literal)
+            (operator)
+            (integer_literal))))
+      (struct_field
+        (identifier)
+        (simd_type
+          (identifier)
+          (named_type
+            (identifier))
+          (identifier))))))
+
+================================================================================
+union tag types and variant tags
+================================================================================
+
+Token :: union u8 #derive(Clone) { Eof :: 0; Ident: str :: 7; Number: s64; Plus; Minus :: -1; }
+Shape :: union Kind { Circle: s64; Square: s64; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (union_declaration
+      (named_type
+        (identifier))
+      (derive_directive
+        (identifier))
+      (union_field
+        (identifier)
+        (integer_literal))
+      (union_field
+        (identifier)
+        (named_type
+          (identifier))
+        (integer_literal))
+      (union_field
+        (identifier)
+        (named_type
+          (identifier)))
+      (union_field
+        (identifier))
+      (union_field
+        (identifier)
+        (integer_literal))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (union_declaration
+      (named_type
+        (identifier))
+      (union_field
+        (identifier)
+        (named_type
+          (identifier)))
+      (union_field
+        (identifier)
+        (named_type
+          (identifier))))))
+
+================================================================================
+typed array literals
+================================================================================
+
+main :: () {
+    pairs := Pair.[.{ .a = 1 }, .{ .b = 2 }];
+    bytes := u8.[1, 2];
+    boxed := Box(s64).[.{}, .{}];
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (identifier)
+            (array_literal
+              (struct_literal
+                (struct_literal_field
+                  (identifier)
+                  (integer_literal)))
+              (struct_literal
+                (struct_literal_field
+                  (identifier)
+                  (integer_literal))))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (identifier)
+            (array_literal
+              (integer_literal)
+              (integer_literal))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (identifier)))
+            (array_literal
+              (struct_literal)
+              (struct_literal))))))))
+
+================================================================================
+single statement quotes and quoted declarations
+================================================================================
+
+quoted :: #code if true return 10;
+counted :: #code count += 1;
+declared :: #code buffer: [8]u8 #align 64;
+main :: () {
+    insert_in_caller(#code if ready finish());
+    local :: #code slot := 1 #align 32;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (code_expression
+        (if_statement
+          (boolean_literal)
+          (expression_statement
+            (return_expression
+              (integer_literal)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (code_expression
+        (expression_statement
+          (assignment_expression
+            (identifier)
+            (assignment_operator)
+            (integer_literal))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (code_expression
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (array_type
+            (integer_literal)
+            (named_type
+              (identifier)))
+          (variable_attribute
+            (variable_attribute_directive)
+            (integer_literal))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (expression_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (code_expression
+                (if_statement
+                  (identifier)
+                  (expression_statement
+                    (postfix_expression
+                      (identifier)
+                      (argument_list))))))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (code_expression
+            (variable_declaration
+              (binding_list
+                (identifier))
+              (integer_literal)
+              (variable_attribute
+                (variable_attribute_directive)
+                (integer_literal)))))))))

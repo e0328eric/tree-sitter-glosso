@@ -1,0 +1,362 @@
+================================================================================
+standard operators take their Prelude levels
+================================================================================
+
+main :: () {
+    sum := x + y * z;
+    bits := x << 1 | y & mask ^ flip;
+    wrapping := x +% y *| z -| w;
+    mixed := x / y % z >> 2;
+    compare := a < b == c < d;
+    logic := a || b && c == d;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (identifier)
+            (operator)
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer_literal))
+            (operator)
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (operator)
+                (identifier))
+              (operator)
+              (identifier))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (operator)
+              (binary_expression
+                (identifier)
+                (operator)
+                (identifier)))
+            (operator)
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (operator)
+                (identifier))
+              (operator)
+              (identifier))
+            (operator)
+            (integer_literal)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier))
+            (operator)
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (identifier)
+            (operator)
+            (binary_expression
+              (identifier)
+              (operator)
+              (binary_expression
+                (identifier)
+                (operator)
+                (identifier)))))))))
+
+================================================================================
+operators a program declares share a level above the standard ones
+================================================================================
+
+main :: () {
+    joined := left <> right + tail;
+    power := base ** exponent * scale;
+    quoted := 1 'max' 2 + 3;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier))
+            (operator)
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier))
+            (operator)
+            (identifier)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (binary_expression
+            (binary_expression
+              (integer_literal)
+              (quoted_operator)
+              (integer_literal))
+            (operator)
+            (integer_literal)))))))
+
+================================================================================
+prefix operators after return and if conditions
+================================================================================
+
+main :: () {
+    return **value;
+    return &!buffer;
+    return ~bits + 1;
+    if mask & flag notify();
+    if ready &slot.value = 1;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (return_statement
+          (unary_expression
+            (prefix_operator)
+            (identifier)))
+        (return_statement
+          (unary_expression
+            (prefix_operator)
+            (identifier)))
+        (return_statement
+          (binary_expression
+            (unary_expression
+              (prefix_operator)
+              (identifier))
+            (operator)
+            (integer_literal)))
+        (if_statement
+          (binary_expression
+            (identifier)
+            (operator)
+            (identifier))
+          (expression_statement
+            (postfix_expression
+              (identifier)
+              (argument_list))))
+        (if_statement
+          (identifier)
+          (assignment_statement
+            (unary_expression
+              (prefix_operator)
+              (postfix_expression
+                (identifier)
+                (identifier)))
+            (integer_literal)))))))
+
+================================================================================
+constant patterns end at an alternative
+================================================================================
+
+classify :: (value: s64) -> s64 {
+    if value == {
+        case == (K - 1) | == (K + 10); return 1;
+        case == K | other; return 2;
+        case bound @ == K * 50; return bound;
+        case ?==LIMIT; return 3;
+        else; return 0;
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (switch_statement
+          (identifier)
+          (operator)
+          (pattern_case_clause
+            (binary_expression
+              (constant_pattern
+                (constant_pattern_operator)
+                (parenthesized_expression
+                  (binary_expression
+                    (identifier)
+                    (operator)
+                    (integer_literal))))
+              (operator)
+              (constant_pattern
+                (constant_pattern_operator)
+                (parenthesized_expression
+                  (binary_expression
+                    (identifier)
+                    (operator)
+                    (integer_literal)))))
+            (return_statement
+              (integer_literal)))
+          (pattern_case_clause
+            (binary_expression
+              (constant_pattern
+                (constant_pattern_operator)
+                (identifier))
+              (operator)
+              (identifier))
+            (return_statement
+              (integer_literal)))
+          (pattern_case_clause
+            (binary_expression
+              (identifier)
+              (operator)
+              (constant_pattern
+                (constant_pattern_operator)
+                (binary_expression
+                  (identifier)
+                  (operator)
+                  (integer_literal))))
+            (return_statement
+              (identifier)))
+          (pattern_case_clause
+            (unary_expression
+              (prefix_operator)
+              (constant_pattern
+                (constant_pattern_operator)
+                (identifier)))
+            (return_statement
+              (integer_literal)))
+          (default_clause
+            (return_statement
+              (integer_literal))))))))
+
+================================================================================
+pattern arms take the operators above &&
+================================================================================
+
+main :: () {
+    if #pattern .Some(x) = a + b && ready { use(x); }
+    if #pattern .Some(x) = a == b || fallback { use(x); }
+    if a == b && c continue;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (if_statement
+          (binary_expression
+            (pattern_test_expression
+              (pattern_arm
+                (postfix_expression
+                  (shorthand_member_expression
+                    (identifier))
+                  (argument_list
+                    (identifier)))
+                (binary_expression
+                  (identifier)
+                  (operator)
+                  (identifier))))
+            (operator)
+            (identifier))
+          (block
+            (expression_statement
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier))))))
+        (if_statement
+          (binary_expression
+            (pattern_test_expression
+              (pattern_arm
+                (postfix_expression
+                  (shorthand_member_expression
+                    (identifier))
+                  (argument_list
+                    (identifier)))
+                (binary_expression
+                  (identifier)
+                  (operator)
+                  (identifier))))
+            (operator)
+            (identifier))
+          (block
+            (expression_statement
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier))))))
+        (if_statement
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier))
+            (operator)
+            (identifier))
+          (continue_statement))))))

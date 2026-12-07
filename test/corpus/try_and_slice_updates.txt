@@ -130,18 +130,15 @@ borrow :: (
         (return_statement
           (identifier)))))
   (instance_declaration
-    (type_constructor_pattern
-      (tuple_type_constructor_pattern
-        (type_constructor_pattern
-          (array_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))))
-        (type_constructor_pattern
-          (array_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))))))
+    (tuple_type
+      (type_element
+        (array_type
+          (generic_type_variable
+            (identifier))))
+      (type_element
+        (array_type
+          (generic_type_variable
+            (identifier)))))
     (identifier)))
 
 ==================

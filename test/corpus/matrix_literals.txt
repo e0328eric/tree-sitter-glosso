@@ -1,6 +1,6 @@
-==================
+================================================================================
 matrix literals preserve rows and accept trailing separators
-==================
+================================================================================
 
 CONSTANT: Matrix(s64, 2, 3): #matrix .[1, 2, 3; 4, 5, 6];
 global: Matrix(s64, 2, 2) = #matrix .[1, 2,; 3, 4,;];
@@ -12,7 +12,7 @@ main :: () {
     column := #matrix .[1; 2; 3;];
     empty := #matrix .[];
     value = cast(Matrix(s64, 2, 2))#matrix .[1, 2; 3, 4];
-    value = cast #matrix .[1, 2; 3, 4];
+    value = acast #matrix .[1, 2; 3, 4];
     first := #matrix .[1, 2; 3, 4][0];
     nested := .[#matrix .[1; 2], #matrix .[3; 4]];
     holder := .{.value = #matrix .[1, 2; 3, 4]};
@@ -20,20 +20,19 @@ main :: () {
     quoted :: #code { #matrix .[1, 2; 3, 4] };
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
     (declaration_name
       (identifier))
     (typed_constant_declaration_tail
-      (matrix_type
+      (generic_type
+        (identifier)
         (named_type
           (identifier))
-        (type_dimension
-          (integer_literal))
-        (type_dimension
-          (integer_literal)))
+        (integer_literal)
+        (integer_literal))
       (matrix_literal
         (matrix_row
           (integer_literal)
@@ -47,13 +46,12 @@ main :: () {
     (declaration_name
       (identifier))
     (global_variable_declaration_tail
-      (matrix_type
+      (generic_type
+        (identifier)
         (named_type
           (identifier))
-        (type_dimension
-          (integer_literal))
-        (type_dimension
-          (integer_literal)))
+        (integer_literal)
+        (integer_literal))
       (matrix_literal
         (matrix_row
           (integer_literal)
@@ -72,13 +70,12 @@ main :: () {
           (named_type
             (identifier))))
       (arrow)
-      (matrix_type
+      (generic_type
+        (identifier)
         (named_type
           (identifier))
-        (type_dimension
-          (integer_literal))
-        (type_dimension
-          (integer_literal)))
+        (integer_literal)
+        (integer_literal))
       (block
         (return_statement
           (matrix_literal
@@ -127,13 +124,12 @@ main :: () {
         (assignment_statement
           (identifier)
           (cast_expression
-            (matrix_type
+            (generic_type
+              (identifier)
               (named_type
                 (identifier))
-              (type_dimension
-                (integer_literal))
-              (type_dimension
-                (integer_literal)))
+              (integer_literal)
+              (integer_literal))
             (matrix_literal
               (matrix_row
                 (integer_literal)
@@ -216,9 +212,9 @@ main :: () {
                     (integer_literal)
                     (integer_literal)))))))))))
 
-==================
+================================================================================
 matrix elements accept nested expressions and suffix operators at row boundaries
-==================
+================================================================================
 
 '%%' :: (value: s64) -> s64 #operator(suffix) { return value + value; }
 make :: (value: s64) -> Matrix(s64, 2, 2) {
@@ -228,7 +224,7 @@ make :: (value: s64) -> Matrix(s64, 2, 2) {
     ];
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
@@ -263,13 +259,12 @@ make :: (value: s64) -> Matrix(s64, 2, 2) {
           (named_type
             (identifier))))
       (arrow)
-      (matrix_type
+      (generic_type
+        (identifier)
         (named_type
           (identifier))
-        (type_dimension
-          (integer_literal))
-        (type_dimension
-          (integer_literal)))
+        (integer_literal)
+        (integer_literal))
       (block
         (return_statement
           (matrix_literal
@@ -297,68 +292,68 @@ make :: (value: s64) -> Matrix(s64, 2, 2) {
                     (integer_literal)))
                 (suffix_operator)))))))))
 
-==================
+================================================================================
 matrix literals require dot bracket syntax
 :error
-==================
+================================================================================
 
 main :: () { value := #matrix [1, 2; 3, 4]; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)
 
-==================
+================================================================================
 matrix literals require brackets around their elements
 :error
-==================
+================================================================================
 
 main :: () { value := #matrix 1; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)
 
-==================
+================================================================================
 matrix rows require at least one element
 :error
-==================
+================================================================================
 
 main :: () { value := #matrix .[;]; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)
 
-==================
+================================================================================
 matrix literals reject empty rows between separators
 :error
-==================
+================================================================================
 
 main :: () { value := #matrix .[1, 2;; 3, 4]; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)
 
-==================
+================================================================================
 matrix elements require commas
 :error
-==================
+================================================================================
 
 main :: () { value := #matrix .[1 2; 3 4]; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)
 
-==================
+================================================================================
 ordinary arrays do not accept matrix row separators
 :error
-==================
+================================================================================
 
 main :: () { value := .[1, 2; 3, 4]; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)

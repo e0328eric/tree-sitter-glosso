@@ -57,15 +57,15 @@ selected :: (value: Formatter(u8, "Z", Writer)) {}
         (named_type
           (identifier)))))
   (instance_declaration
-    (type_constructor_pattern
-      (tuple_type_constructor_pattern
-        (type_constructor_pattern
-          (identifier))
-        (type_constructor_pattern
-          (string_literal))
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (tuple_type
+      (type_element
+        (named_type
+          (identifier)))
+      (type_element
+        (string_literal))
+      (type_element
+        (generic_type_variable
+          (identifier))))
     (identifier)
     (where_clause
       (postfix_expression

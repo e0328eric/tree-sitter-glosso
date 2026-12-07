@@ -67,10 +67,11 @@ main :: () {
             (identifier)
             (argument_list
               (code_expression
-                (assignment_statement
-                  (identifier)
-                  (assignment_operator)
-                  (integer_literal))))))
+                (expression_statement
+                  (assignment_expression
+                    (identifier)
+                    (assignment_operator)
+                    (integer_literal)))))))
         (expression_statement
           (postfix_expression
             (identifier)

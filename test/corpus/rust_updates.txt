@@ -99,7 +99,8 @@ numbers :: () {
             (operator)
             (integer_literal))
           (variable_declaration
-            (if_variable_declaration_start)
+            (binding_list
+              (identifier))
             (postfix_expression
               (identifier)
               (argument_list))))))))
@@ -170,22 +171,21 @@ Sub :: typeclass (L: type, R: type) {
             (identifier)
             (integer_literal))))))
   (instance_declaration
-    (type_constructor_pattern
-      (tuple_type_constructor_pattern
-        (type_constructor_pattern
-          (pointer_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))))
-        (type_constructor_pattern
+    (tuple_type
+      (type_element
+        (pointer_type
+          (generic_type_variable
+            (identifier))))
+      (type_element
+        (named_type
           (identifier))))
     (identifier)
     (instance_associated_type
       (declaration_name
         (identifier))
-      (pointer_type
-        (named_type
-          (identifier))))
+      (unary_expression
+        (prefix_operator)
+        (identifier)))
     (instance_method
       (declaration_name
         (quoted_operator))
@@ -209,26 +209,25 @@ Sub :: typeclass (L: type, R: type) {
           (return_statement
             (identifier))))))
   (instance_declaration
-    (type_constructor_pattern
-      (tuple_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (tuple_type
+      (type_element
+        (generic_type_variable
+          (identifier)))
+      (type_element
+        (generic_type_variable
+          (identifier))))
     (identifier)
     (where_clause
       (boolean_literal))
     (instance_associated_type
       (declaration_name
         (identifier))
-      (generic_type
-        (identifier)
-        (named_type
-          (identifier))
-        (named_type
-          (identifier))
+      (postfix_expression
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier)))
         (identifier)))
     (instance_method
       (declaration_name
@@ -252,22 +251,20 @@ Sub :: typeclass (L: type, R: type) {
           (return_statement
             (identifier))))))
   (instance_declaration
-    (type_constructor_pattern
-      (tuple_type_constructor_pattern
-        (type_constructor_pattern
-          (array_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))))
-        (type_constructor_pattern
+    (tuple_type
+      (type_element
+        (many_pointer_type
+          (generic_type_variable
+            (identifier))))
+      (type_element
+        (named_type
           (identifier))))
     (identifier)
     (instance_associated_type
       (declaration_name
         (identifier))
       (many_pointer_type
-        (named_type
-          (identifier))))
+        (identifier)))
     (instance_method
       (declaration_name
         (quoted_operator))

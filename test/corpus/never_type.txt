@@ -72,7 +72,7 @@ Process ::: {
       (arrow)
       (never_type)))
   (inherent_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (inherent_method
       (identifier)
@@ -233,8 +233,7 @@ Resource ::: instance Drop {
             (argument_list
               (never_type)))))))
   (instance_declaration
-    (type_constructor_pattern
-      (never_type))
+    (never_type)
     (identifier)
     (instance_method
       (declaration_name
@@ -252,7 +251,7 @@ Resource ::: instance Drop {
           (return_statement
             (string_literal))))))
   (instance_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (identifier)
     (instance_associated_type

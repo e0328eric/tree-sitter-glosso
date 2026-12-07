@@ -52,7 +52,7 @@ module conditionals contain declarations and chained branches
       (feature_directive
         (identifier))
       (inherent_declaration
-        (type_constructor_pattern
+        (named_type
           (identifier))
         (inherent_method
           (identifier)
@@ -82,7 +82,7 @@ module conditionals contain declarations and chained branches
               (named_type
                 (identifier)))))
         (instance_declaration
-          (type_constructor_pattern
+          (named_type
             (identifier))
           (identifier)
           (instance_method

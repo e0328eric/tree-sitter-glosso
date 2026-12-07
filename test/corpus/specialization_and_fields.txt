@@ -1,6 +1,6 @@
-==================
+================================================================================
 function where blocks and conditions
-==================
+================================================================================
 
 force_int :: (value: $T) -> T where {
   T = s64;
@@ -10,9 +10,9 @@ force_int :: (value: $T) -> T where {
 identity :: (value: $T) -> T where true { return value; }
 
 read_foo :: (value: $T) -> s64
-  where #meaningful { T,,foo; } { return value.foo; }
+  where Has_Foo(T) { return value.foo; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
@@ -70,22 +70,19 @@ read_foo :: (value: $T) -> s64
       (named_type
         (identifier))
       (where_clause
-        (meaningful_expression
-          (block
-            (expression_statement
-              (postfix_expression
-                (identifier)
-                (scoped_name_suffix
-                  (identifier)))))))
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
       (block
         (return_statement
           (postfix_expression
             (identifier)
             (identifier)))))))
 
-==================
+================================================================================
 struct specialization blocks and conditions
-==================
+================================================================================
 
 Box :: struct where {
   T = s64;
@@ -93,9 +90,9 @@ Box :: struct where {
 } { value: $T; }
 
 Container :: struct where true { value: $T; }
-Checked :: struct where #meaningful { T,,foo; } { value: $T; }
+Checked :: struct where Has_Foo(T) { value: $T; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
@@ -128,215 +125,42 @@ Checked :: struct where #meaningful { T,,foo; } { value: $T; }
       (identifier))
     (struct_declaration
       (where_clause
-        (meaningful_expression
-          (block
-            (expression_statement
-              (postfix_expression
-                (identifier)
-                (scoped_name_suffix
-                  (identifier)))))))
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
       (struct_field
         (identifier)
         (generic_type_variable
           (identifier))))))
 
-==================
-meaningful field requirements for type expressions
-==================
+================================================================================
+anonymous field requirements are rejected
+:error
+================================================================================
 
-has_foo :: (T: type) -> bool { return #meaningful { T,,foo; }; }
+has_foo :: (T: type) -> bool { return #require { T,,foo; }; }
 
-main :: () {
-  present := #meaningful { Record,,foo; };
-  missing := !#meaningful { Record,,missing; };
-  qualified := #meaningful { Fields.Record,,foo; };
-  generic := #meaningful { Box(s64),,foo; };
-  computed := #meaningful { identity(Record),,foo; };
-  builtin := #meaningful { str,,count; []u8,,count; [..]u8,,capacity; };
-  keyword_name := #meaningful { Record,,true; Record,,const; };
-  expression := #meaningful Record,,foo;
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+field requirements through a class
+================================================================================
+
+Has_Foo :: typeclass (T: type) {
+  #require(value: T) { _ := value.foo; }
+  read :: (value: T) -> s64;
 }
 
----
-
-(source_file
-  (named_declaration
-    (declaration_name
-      (identifier))
-    (function_declaration
-      (parameter_list
-        (parameter
-          (binding_list
-            (identifier))
-          (named_type
-            (identifier))))
-      (arrow)
-      (named_type
-        (identifier))
-      (block
-        (return_statement
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (scoped_name_suffix
-                    (identifier))))))))))
-  (named_declaration
-    (declaration_name
-      (identifier))
-    (function_declaration
-      (parameter_list)
-      (block
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (scoped_name_suffix
-                    (identifier)))))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (unary_expression
-            (prefix_operator)
-            (meaningful_expression
-              (block
-                (expression_statement
-                  (postfix_expression
-                    (identifier)
-                    (scoped_name_suffix
-                      (identifier))))))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (postfix_expression
-                    (identifier)
-                    (identifier))
-                  (scoped_name_suffix
-                    (identifier)))))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (postfix_expression
-                    (identifier)
-                    (argument_list
-                      (identifier)))
-                  (scoped_name_suffix
-                    (identifier)))))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (postfix_expression
-                    (identifier)
-                    (argument_list
-                      (identifier)))
-                  (scoped_name_suffix
-                    (identifier)))))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (scoped_name_suffix
-                    (identifier))))
-              (expression_statement
-                (postfix_expression
-                  (array_type
-                    (named_type
-                      (identifier)))
-                  (scoped_name_suffix
-                    (identifier))))
-              (expression_statement
-                (postfix_expression
-                  (array_type
-                    (named_type
-                      (identifier)))
-                  (scoped_name_suffix
-                    (identifier)))))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (scoped_name_suffix
-                    (identifier))))
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (scoped_name_suffix
-                    (identifier)))))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (meaningful_expression
-            (postfix_expression
-              (identifier)
-              (scoped_name_suffix
-                (identifier)))))))))
-
-==================
-field requirements in where clauses
-==================
-
-read :: (value: $T) -> s64 where #meaningful { T,,foo; } {
+read :: (value: $T) -> s64 where Has_Foo(T) {
   return value.foo;
 }
 
-Has_Foo :: typeclass (T: type) {
-  read :: (value: T) -> s64 where #meaningful { T,,foo; };
-}
-
----
+--------------------------------------------------------------------------------
 
 (source_file
-  (named_declaration
-    (declaration_name
-      (identifier))
-    (function_declaration
-      (parameter_list
-        (parameter
-          (binding_list
-            (identifier))
-          (generic_type_variable
-            (identifier))))
-      (arrow)
-      (named_type
-        (identifier))
-      (where_clause
-        (meaningful_expression
-          (block
-            (expression_statement
-              (postfix_expression
-                (identifier)
-                (scoped_name_suffix
-                  (identifier)))))))
-      (block
-        (return_statement
-          (postfix_expression
-            (identifier)
-            (identifier))))))
   (named_declaration
     (declaration_name
       (identifier))
@@ -345,6 +169,20 @@ Has_Foo :: typeclass (T: type) {
         (identifier)
         (named_type
           (identifier)))
+      (typeclass_requirement
+        (parameter_list
+          (parameter
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier))))
+        (block
+          (variable_declaration
+            (binding_list
+              (identifier))
+            (postfix_expression
+              (identifier)
+              (identifier)))))
       (typeclass_method_signature
         (declaration_name
           (identifier))
@@ -357,31 +195,44 @@ Has_Foo :: typeclass (T: type) {
                 (identifier))))
           (arrow)
           (named_type
+            (identifier))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
             (identifier))
-          (where_clause
-            (meaningful_expression
-              (block
-                (expression_statement
-                  (postfix_expression
-                    (identifier)
-                    (scoped_name_suffix
-                      (identifier))))))))))))
+          (generic_type_variable
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (block
+        (return_statement
+          (postfix_expression
+            (identifier)
+            (identifier)))))))
 
-==================
-bare scoped names coexist with labels and qualified operators
-==================
+================================================================================
+bare and quoted nonlocal labels
+================================================================================
 
 main :: () {
   target: label = worker,,entry;
   quoted: label = worker,,'entry;
   generic_target := worker(s64),,task;
   qualified_target := Tasks.worker,,entry;
-  probe := #meaningful { T,,foo; worker,,entry; worker,,'entry; };
-  first := values Slice,,[0];
-  total := 1 Num,,+ 2;
+  quoted_name := worker,,`entry;
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (named_declaration
@@ -397,7 +248,7 @@ main :: () {
             (identifier))
           (postfix_expression
             (identifier)
-            (scoped_name_suffix
+            (nonlocal_label_suffix
               (identifier))))
         (variable_declaration
           (binding_list
@@ -416,7 +267,7 @@ main :: () {
               (identifier)
               (argument_list
                 (identifier)))
-            (scoped_name_suffix
+            (nonlocal_label_suffix
               (identifier))))
         (variable_declaration
           (binding_list
@@ -425,76 +276,45 @@ main :: () {
             (postfix_expression
               (identifier)
               (identifier))
-            (scoped_name_suffix
+            (nonlocal_label_suffix
               (identifier))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (meaningful_expression
-            (block
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (scoped_name_suffix
-                    (identifier))))
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (scoped_name_suffix
-                    (identifier))))
-              (expression_statement
-                (postfix_expression
-                  (identifier)
-                  (nonlocal_label_suffix
-                    (label)))))))
         (variable_declaration
           (binding_list
             (identifier))
           (postfix_expression
             (identifier)
-            (qualified_index_suffix
-              (identifier)
-              (index_suffix
-                (integer_literal)))))
-        (variable_declaration
-          (binding_list
-            (identifier))
-          (binary_expression
-            (integer_literal)
-            (qualified_operator
-              (identifier)
-              (operator))
-            (integer_literal)))))))
+            (nonlocal_label_suffix
+              (non_hygienic_identifier))))))))
 
-==================
+================================================================================
 removed function modify directive
 :error
-==================
+================================================================================
 
 identity :: (value: $T) -> T #modify true { return value; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)
 
-==================
+================================================================================
 removed struct modify directive
 :error
-==================
+================================================================================
 
 Box :: struct #modify { T = s64; return true; } { value: $T; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)
 
-==================
-scoped names require a name
+================================================================================
+nonlocal labels require a name
 :error
-==================
+================================================================================
 
-main :: () { present := #meaningful { T,,; }; }
+main :: () { target := worker,,; }
 
----
+--------------------------------------------------------------------------------
 
 (source_file)

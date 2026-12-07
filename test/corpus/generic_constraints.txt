@@ -1,0 +1,888 @@
+================================================================================
+#concept class with a requirement member
+================================================================================
+
+Addable :: typeclass(T: type) #concept {
+    #require(a: T, b: T) { r: T = a + b; }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (named_type
+          (identifier)))
+      (concept_directive)
+      (typeclass_requirement
+        (parameter_list
+          (parameter
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier)))
+          (parameter
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier))))
+        (block
+          (variable_declaration
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier))
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier))))))))
+
+================================================================================
+#concept condition and a where before the directive
+================================================================================
+
+Plain_Data :: typeclass(T: type) #concept(Is_Struct(T) || Is_Numeric(T)) {}
+Read_Writer :: typeclass(T: type)
+where Reader(T) && Writer(T) #concept {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (named_type
+          (identifier)))
+      (concept_directive
+        (binary_expression
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))
+          (operator)
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (named_type
+          (identifier)))
+      (where_clause
+        (binary_expression
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))
+          (operator)
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
+      (concept_directive))))
+
+================================================================================
+typeclass members: associated members of any kind, requirements, methods
+================================================================================
+
+Sortable :: typeclass(S: type) where Iter_Cursor(S) #concept {
+    Elem: type : Iter_Cursor(S).Item;
+    BITS: comptime_int;
+    NAME: str : "?";
+    Item :: type;
+    len :: (x: S) -> ssize;
+    #require(a: Elem, b: Elem) { less: bool = a < b; }
+    #require { #assert size_of(Elem) <= 64; }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (named_type
+          (identifier)))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (concept_directive)
+      (typeclass_associated_member
+        (declaration_name
+          (identifier))
+        (named_type
+          (identifier))
+        (postfix_expression
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))
+          (identifier)))
+      (typeclass_associated_member
+        (declaration_name
+          (identifier))
+        (named_type
+          (identifier)))
+      (typeclass_associated_member
+        (declaration_name
+          (identifier))
+        (named_type
+          (identifier))
+        (string_literal))
+      (typeclass_associated_type
+        (declaration_name
+          (identifier))
+        (named_type
+          (identifier)))
+      (typeclass_method_signature
+        (declaration_name
+          (identifier))
+        (function_declaration
+          (parameter_list
+            (parameter
+              (binding_list
+                (identifier))
+              (named_type
+                (identifier))))
+          (arrow)
+          (named_type
+            (identifier))))
+      (typeclass_requirement
+        (parameter_list
+          (parameter
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier)))
+          (parameter
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier))))
+        (block
+          (variable_declaration
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier))
+            (binary_expression
+              (identifier)
+              (operator)
+              (identifier)))))
+      (typeclass_requirement
+        (block
+          (assert_statement
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier)))
+              (operator)
+              (integer_literal))))))))
+
+================================================================================
+quantified requirement and a class where block
+================================================================================
+
+Lifts :: typeclass(F: (type) -> type, C: Typeclass(type)) #concept {
+    #require(A: type) where C(A) { #assert C(F(A)); }
+}
+All_Fields :: typeclass(T: type, C: Typeclass(type))
+where {
+    if !Is_Struct(T) return false;
+}
+#concept {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (function_type
+          (type_element
+            (named_type
+              (identifier)))
+          (arrow)
+          (named_type
+            (identifier))))
+      (typeclass_parameter
+        (identifier)
+        (generic_type
+          (identifier)
+          (named_type
+            (identifier))))
+      (concept_directive)
+      (typeclass_requirement
+        (parameter_list
+          (parameter
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier))))
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (block
+          (assert_statement
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (postfix_expression
+                  (identifier)
+                  (argument_list
+                    (identifier))))))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (named_type
+          (identifier)))
+      (typeclass_parameter
+        (identifier)
+        (generic_type
+          (identifier)
+          (named_type
+            (identifier))))
+      (where_clause
+        (block
+          (if_statement
+            (unary_expression
+              (prefix_operator)
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier))))
+            (return_statement
+              (boolean_literal)))))
+      (concept_directive))))
+
+================================================================================
+instance associated types and values
+================================================================================
+
+u8 ::: instance Sized {
+    BITS :: 4 * 2;
+    NAME :: "u8";
+    Item :: str;
+    Pointer :: Owned;
+    With :: [..]_;
+    Output :: *u8;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (instance_declaration
+    (named_type
+      (identifier))
+    (identifier)
+    (instance_associated_type
+      (declaration_name
+        (identifier))
+      (binary_expression
+        (integer_literal)
+        (operator)
+        (integer_literal)))
+    (instance_associated_type
+      (declaration_name
+        (identifier))
+      (string_literal))
+    (instance_associated_type
+      (declaration_name
+        (identifier))
+      (identifier))
+    (instance_associated_type
+      (declaration_name
+        (identifier))
+      (identifier))
+    (instance_associated_type
+      (declaration_name
+        (identifier))
+      (array_type
+        (identifier)))
+    (instance_associated_type
+      (declaration_name
+        (identifier))
+      (unary_expression
+        (prefix_operator)
+        (identifier)))))
+
+================================================================================
+#forall parameter types
+================================================================================
+
+apply_both :: (f: #forall(A) (x: A) -> A, a: s32, b: bool) -> s32 { return f(a); }
+show_two :: (f: #forall(A) (x: A) -> str where Show(A), a: s64) -> str { return f(a); }
+lengths :: (g: #forall(N: comptime_int) (a: [N]u8) -> u64) -> u64 { return 0; }
+with_brand :: (items: []$T, body: #forall(B) (view: Branded(B, T)) -> $R) -> R { return body(items); }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (forall_type
+            (forall_binder
+              (identifier))
+            (function_type
+              (type_element
+                (identifier)
+                (named_type
+                  (identifier)))
+              (arrow)
+              (named_type
+                (identifier)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier)))
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (forall_type
+            (forall_binder
+              (identifier))
+            (function_type
+              (type_element
+                (identifier)
+                (named_type
+                  (identifier)))
+              (arrow)
+              (named_type
+                (identifier)))
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (identifier)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (forall_type
+            (forall_binder
+              (identifier)
+              (named_type
+                (identifier)))
+            (function_type
+              (type_element
+                (identifier)
+                (array_type
+                  (identifier)
+                  (named_type
+                    (identifier))))
+              (arrow)
+              (named_type
+                (identifier))))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (integer_literal)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (array_type
+            (generic_type_variable
+              (identifier))))
+        (parameter
+          (binding_list
+            (identifier))
+          (forall_type
+            (forall_binder
+              (identifier))
+            (function_type
+              (type_element
+                (identifier)
+                (generic_type
+                  (identifier)
+                  (named_type
+                    (identifier))
+                  (named_type
+                    (identifier))))
+              (arrow)
+              (generic_type_variable
+                (identifier))))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier))))))))
+
+================================================================================
+anonymous #require constraint is rejected
+:error
+================================================================================
+
+get_x :: (v: $T) -> s64 where #require { T,, x; } { return v.x; }
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+anonymous #require query is rejected
+:error
+================================================================================
+
+check :: () { ok := #require { it.value; }; }
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+sections and classes in value position
+================================================================================
+
+main :: () {
+    print("{} {} {}\n", Traversable(?_), Foldable([..]_), Functor(Pair(s64, _)));
+    holds(Show, s64);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (expression_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (string_literal)
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (unary_expression
+                    (prefix_operator)
+                    (identifier))))
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (array_type
+                    (identifier))))
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (postfix_expression
+                    (identifier)
+                    (argument_list
+                      (identifier)
+                      (identifier))))))))
+        (expression_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)
+              (identifier))))))))
+
+================================================================================
+#meaningful is no longer a directive
+:error
+================================================================================
+
+main :: () { x := #meaningful { y: s64 = 1; }; }
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+nested #forall parameter (rank 3)
+================================================================================
+
+with_restore :: (body: #forall(B) (restore: #forall(X) (x: Guarded(B, X)) -> X) -> $R) -> R {
+    return body(unguard_fresh);
+}
+use :: (g: #forall(Z) (h: #forall(A) (x: A) -> A, z: Z) -> Z) -> s64 { return g(id, 4); }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (forall_type
+            (forall_binder
+              (identifier))
+            (function_type
+              (type_element
+                (identifier)
+                (forall_type
+                  (forall_binder
+                    (identifier))
+                  (function_type
+                    (type_element
+                      (identifier)
+                      (generic_type
+                        (identifier)
+                        (named_type
+                          (identifier))
+                        (named_type
+                          (identifier))))
+                    (arrow)
+                    (named_type
+                      (identifier)))))
+              (arrow)
+              (generic_type_variable
+                (identifier))))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (forall_type
+            (forall_binder
+              (identifier))
+            (function_type
+              (type_element
+                (identifier)
+                (forall_type
+                  (forall_binder
+                    (identifier))
+                  (function_type
+                    (type_element
+                      (identifier)
+                      (named_type
+                        (identifier)))
+                    (arrow)
+                    (named_type
+                      (identifier)))))
+              (type_element
+                (identifier)
+                (named_type
+                  (identifier)))
+              (arrow)
+              (named_type
+                (identifier))))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)
+              (integer_literal))))))))
+
+================================================================================
+#forall binder of an integer kind
+================================================================================
+
+use_two :: (f: #forall(N: comptime_int) (a: [N]u8) -> u64) -> u64 { return 0; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (forall_type
+            (forall_binder
+              (identifier)
+              (named_type
+                (identifier)))
+            (function_type
+              (type_element
+                (identifier)
+                (array_type
+                  (identifier)
+                  (named_type
+                    (identifier))))
+              (arrow)
+              (named_type
+                (identifier))))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (integer_literal))))))
+
+================================================================================
+associated function applied in a field type
+================================================================================
+
+Tree :: struct(PF: type, T: type) where Pointer_Family(PF) {
+    value: T;
+    kids: [..]Pointer_Family(PF).Pointer(Tree(PF, T));
+    one: Pointer_Family(PF).Pointer(T);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (type_header
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier)))
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier))))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier)))
+      (struct_field
+        (identifier)
+        (array_type
+          (applied_projection_type
+            (generic_type
+              (identifier)
+              (named_type
+                (identifier))
+              (identifier))
+            (generic_type
+              (identifier)
+              (named_type
+                (identifier))
+              (named_type
+                (identifier))))))
+      (struct_field
+        (identifier)
+        (applied_projection_type
+          (generic_type
+            (identifier)
+            (named_type
+              (identifier))
+            (identifier))
+          (named_type
+            (identifier)))))))
+
+================================================================================
+constructor sections as type arguments
+================================================================================
+
+main :: () {
+    r: Option_T(?_, s64) = lift(m);
+    one := Fix(?_).{ &end };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (optional_type
+              (type_hole))
+            (named_type
+              (identifier)))
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (postfix_expression
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (unary_expression
+                  (prefix_operator)
+                  (identifier))))
+            (struct_literal
+              (struct_literal_field
+                (unary_expression
+                  (prefix_operator)
+                  (identifier))))))))))
+
+================================================================================
+constructor kinds in a class header and #forall in a class method
+================================================================================
+
+Hoist :: typeclass(T: ((type) -> type, type) -> type) {
+    hoist :: (t: T($M, $A), nt: #forall(X) (x: M(X)) -> $N(X)) -> T(N, A) where Monad(M);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (function_type
+          (type_element
+            (function_type
+              (type_element
+                (named_type
+                  (identifier)))
+              (arrow)
+              (named_type
+                (identifier))))
+          (type_element
+            (named_type
+              (identifier)))
+          (arrow)
+          (named_type
+            (identifier))))
+      (typeclass_method_signature
+        (declaration_name
+          (identifier))
+        (function_declaration
+          (parameter_list
+            (parameter
+              (binding_list
+                (identifier))
+              (generic_type
+                (identifier)
+                (generic_type_variable
+                  (identifier))
+                (generic_type_variable
+                  (identifier))))
+            (parameter
+              (binding_list
+                (identifier))
+              (forall_type
+                (forall_binder
+                  (identifier))
+                (function_type
+                  (type_element
+                    (identifier)
+                    (generic_type
+                      (identifier)
+                      (named_type
+                        (identifier))))
+                  (arrow)
+                  (generic_type_variable
+                    (identifier)
+                    (named_type
+                      (identifier)))))))
+          (arrow)
+          (generic_type
+            (identifier)
+            (named_type
+              (identifier))
+            (named_type
+              (identifier)))
+          (where_clause
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (identifier)))))))))

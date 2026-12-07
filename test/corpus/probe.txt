@@ -23,7 +23,7 @@ main :: () {
               (identifier)
               (identifier)))
           (assignment_statement
-            (if_assignment_start)
+            (identifier)
             (integer_literal)))
         (assignment_statement
           (identifier)

@@ -1,25 +1,31 @@
-Box :: struct #specialize { T = s64; return true; } { value: $T; }
-//            ^ attribute
-
 read :: (value: $T) -> s64
-  #specialize #meaningful { T,,foo; } { return value.foo; }
-// ^ attribute
-//            ^ attribute
-//                             ^ property
+// <- function
+//       ^ variable.parameter
+  where Has_Foo(T) { return value.foo; }
+//^ keyword
+//      ^ type
+//                                ^ property
 
-has_foo :: (T: type, foo: s64) -> bool {
-    return #meaningful { T,,foo; };
-//         ^ attribute
-//                       ^ variable.parameter
+Sized :: typeclass(T: type) #concept {
+// <- type.definition
+//                    ^ type.builtin
+//                          ^ attribute
+    #require(a: T) { n := a.count; }
+//  ^ attribute
 //                          ^ property
 }
 
-inspect :: (T: type) {
-    fields := #meaningful { T,,foo; T,,bar; };
-//                          ^ variable.parameter
-//                             ^ property
-//                                  ^ variable.parameter
-//                                     ^ property
+inspect :: () {
     target := worker,,'entry;
 //                    ^ label
+    bare := worker,,entry;
+//                  ^ label
+    generic_target := worker(s64),,task;
+//                           ^ type.builtin
+//                                 ^ label
 }
+
+apply :: (f: #forall(A) (x: A) -> A) -> s32 { return 0; }
+//           ^ attribute
+//                   ^ type
+//                       ^ variable.parameter

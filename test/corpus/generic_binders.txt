@@ -41,6 +41,7 @@ w :: Simd(f32, L);
           (binding_list
             (identifier))
           (simd_type
+            (identifier)
             (generic_type_variable
               (identifier))
             (generic_type_variable
@@ -59,13 +60,13 @@ w :: Simd(f32, L);
         (parameter
           (binding_list
             (identifier))
-          (matrix_type
+          (generic_type
+            (identifier)
             (generic_type_variable
               (identifier))
-            (type_dimension
-              (generic_type_variable
-                (identifier)))
-            (type_dimension
+            (generic_type_variable
+              (identifier))
+            (named_type
               (identifier)))))
       (arrow)
       (named_type
@@ -300,14 +301,13 @@ kinds :: (f: $P/((A) -> B)) -> ssize { return 0; }
             (identifier))
           (refined_type_variable
             (refined_binder)
-            (matrix_type
+            (generic_type
+              (identifier)
               (generic_type_variable
                 (identifier))
-              (type_dimension
-                (integer_literal))
-              (type_dimension
-                (generic_type_variable
-                  (identifier)))))))
+              (integer_literal)
+              (generic_type_variable
+                (identifier))))))
       (arrow)
       (named_type
         (identifier))
@@ -359,7 +359,7 @@ remake :: (x: $F/(($K) -> type)($X), #comptime y: K) -> F(y) {
         (parameter
           (binding_list
             (identifier))
-          (refined_constructor_pattern
+          (refined_type_variable
             (refined_binder)
             (parenthesized_type
               (function_type

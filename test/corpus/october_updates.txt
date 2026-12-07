@@ -313,7 +313,7 @@ Record ::: {
                 (prefix_operator)
                 (identifier))))))))
   (inherent_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (inherent_method
       (identifier)
@@ -398,23 +398,20 @@ inspect :: (#comptime N: ssize, value: $T) {
       (identifier))
     (constant_declaration_body
       (array_type
-        (named_type
-          (identifier)))))
+        (identifier))))
   (named_declaration
     (declaration_name
       (identifier))
     (constant_declaration_body
       (array_type
         (integer_literal)
-        (named_type
-          (identifier)))))
+        (identifier))))
   (named_declaration
     (declaration_name
       (identifier))
     (constant_declaration_body
       (many_pointer_type
-        (named_type
-          (identifier)))))
+        (identifier))))
   (named_declaration
     (declaration_name
       (identifier))
@@ -422,8 +419,7 @@ inspect :: (#comptime N: ssize, value: $T) {
       (unary_expression
         (prefix_operator)
         (array_type
-          (named_type
-            (identifier))))))
+          (identifier)))))
   (named_declaration
     (declaration_name
       (identifier))
@@ -432,8 +428,7 @@ inspect :: (#comptime N: ssize, value: $T) {
         (identifier)
         (operator)
         (array_type
-          (named_type
-            (identifier))))))
+          (identifier)))))
   (named_declaration
     (declaration_name
       (identifier))
@@ -457,8 +452,7 @@ inspect :: (#comptime N: ssize, value: $T) {
             (identifier)
             (argument_list
               (array_type
-                (named_type
-                  (identifier))))))
+                (identifier)))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -466,8 +460,7 @@ inspect :: (#comptime N: ssize, value: $T) {
             (identifier)
             (argument_list
               (array_type
-                (named_type
-                  (identifier))))))
+                (identifier)))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -476,8 +469,7 @@ inspect :: (#comptime N: ssize, value: $T) {
             (argument_list
               (array_type
                 (identifier)
-                (named_type
-                  (identifier))))))
+                (identifier)))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -485,8 +477,7 @@ inspect :: (#comptime N: ssize, value: $T) {
             (identifier)
             (argument_list
               (many_pointer_type
-                (named_type
-                  (identifier))))))
+                (identifier)))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -494,8 +485,7 @@ inspect :: (#comptime N: ssize, value: $T) {
             (identifier)
             (argument_list
               (array_type
-                (named_type
-                  (identifier))))))
+                (identifier)))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -505,8 +495,7 @@ inspect :: (#comptime N: ssize, value: $T) {
                 (identifier)
                 (argument_list
                   (array_type
-                    (named_type
-                      (identifier)))))
+                    (identifier))))
               (identifier))
             (argument_list)))
         (variable_declaration
@@ -519,8 +508,7 @@ inspect :: (#comptime N: ssize, value: $T) {
                 (argument_list
                   (identifier)
                   (array_type
-                    (named_type
-                      (identifier)))))
+                    (identifier))))
               (identifier))
             (argument_list)))
         (expression_statement
@@ -534,8 +522,7 @@ inspect :: (#comptime N: ssize, value: $T) {
                     (argument_list
                       (array_type
                         (integer_literal)
-                        (named_type
-                          (identifier))))))))))
+                        (identifier)))))))))
         (variable_declaration
           (binding_list
             (identifier))
@@ -546,8 +533,7 @@ inspect :: (#comptime N: ssize, value: $T) {
                 (argument_list
                   (array_type
                     (integer_literal)
-                    (named_type
-                      (identifier))))))))
+                    (identifier)))))))
         (if_statement
           (binary_expression
             (parenthesized_expression
@@ -658,13 +644,14 @@ match_payload :: (value: ?s64) -> bool {
             (return_statement
               (integer_literal)))
           (pattern_case_clause
-            (or_pattern
+            (binary_expression
               (constant_pattern
                 (constant_pattern_operator)
                 (binary_expression
                   (identifier)
                   (operator)
                   (integer_literal)))
+              (operator)
               (constant_pattern
                 (constant_pattern_operator)
                 (parenthesized_expression
@@ -675,9 +662,9 @@ match_payload :: (value: ?s64) -> bool {
             (return_statement
               (integer_literal)))
           (pattern_case_clause
-            (pattern_binding
+            (binary_expression
               (identifier)
-              (binding_operator)
+              (operator)
               (constant_pattern
                 (constant_pattern_operator)
                 (binary_expression
@@ -687,12 +674,12 @@ match_payload :: (value: ?s64) -> bool {
             (return_statement
               (identifier)))
           (pattern_case_clause
-            (or_pattern
+            (binary_expression
               (constant_pattern
                 (constant_pattern_operator)
                 (identifier))
-              (pattern_binding
-                (identifier)))
+              (operator)
+              (identifier))
             (return_statement
               (integer_literal)))
           (pattern_case_clause
@@ -726,9 +713,9 @@ match_payload :: (value: ?s64) -> bool {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (optional_pattern
+              (unary_expression
                 (prefix_operator)
-                (parenthesized_pattern
+                (parenthesized_expression
                   (constant_pattern
                     (constant_pattern_operator)
                     (parenthesized_expression
@@ -854,20 +841,19 @@ entry :: () {
           (identifier)
           (operator)
           (pattern_case_clause
-            (pattern_postfix_expression
-              (shorthand_member_pattern
+            (postfix_expression
+              (shorthand_member_expression
                 (identifier))
-              (pattern_argument_list
+              (argument_list
                 (tuple_literal)))
             (return_statement
               (integer_literal)))
           (pattern_case_clause
-            (pattern_postfix_expression
-              (shorthand_member_pattern
+            (postfix_expression
+              (shorthand_member_expression
                 (identifier))
-              (pattern_argument_list
-                (pattern_binding
-                  (identifier))))
+              (argument_list
+                (identifier)))
             (return_statement
               (identifier)))))))
   (named_declaration
@@ -928,42 +914,45 @@ entry :: () {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (pattern_postfix_expression
-                (shorthand_member_pattern
+              (postfix_expression
+                (shorthand_member_expression
                   (identifier))
-                (pattern_argument_list
+                (argument_list
                   (tuple_literal)))
               (identifier)))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments
-              (integer_literal))))
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (integer_literal)))))
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (pattern_postfix_expression
-                (shorthand_member_pattern
+              (postfix_expression
+                (shorthand_member_expression
                   (identifier))
-                (pattern_argument_list
-                  (pattern_postfix_expression
-                    (shorthand_member_pattern
+                (argument_list
+                  (postfix_expression
+                    (shorthand_member_expression
                       (identifier))
-                    (pattern_argument_list
+                    (argument_list
                       (tuple_literal)))))
               (identifier)))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments
-              (integer_literal))))
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (integer_literal)))))
         (if_statement
           (pattern_test_expression
             (pattern_arm
               (tuple_literal)
               (identifier)))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments
-              (integer_literal))))))))
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (integer_literal)))))))))
 
 ==================
 layout modified type constructors in instances
@@ -978,13 +967,10 @@ layout modified type constructors in instances
 
 (source_file
   (instance_declaration
-    (type_constructor_pattern
-      (layout_type_constructor_pattern
-        (type_constructor_pattern
-          (array_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))))))
+    (layout_type
+      (array_type
+        (generic_type_variable
+          (identifier))))
     (identifier)
     (instance_associated_type
       (declaration_name
@@ -1041,7 +1027,7 @@ simple_for_chain :: () {
 
 (source_file
   (inherent_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (inherent_method
       (identifier)
@@ -1056,11 +1042,20 @@ simple_for_chain :: () {
               (operator)
               (identifier))
             (expression_statement
-              (if_call_start)
-              (if_call_arguments)
-              (identifier)
-              (argument_list
-                (identifier)))))))
+              (postfix_expression
+                (postfix_expression
+                  (postfix_expression
+                    (postfix_expression
+                      (postfix_expression
+                        (postfix_expression
+                          (postfix_expression
+                            (self_expression))
+                          (identifier))
+                        (identifier))
+                      (argument_list)))
+                  (identifier))
+                (argument_list
+                  (identifier))))))))
     (inherent_method
       (identifier)
       (function_declaration
@@ -1102,22 +1097,33 @@ simple_for_chain :: () {
             (operator)
             (identifier))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments)
-            (identifier)
-            (argument_list
-              (identifier))))
+            (postfix_expression
+              (postfix_expression
+                (postfix_expression
+                  (postfix_expression
+                    (identifier)
+                    (identifier))
+                  (argument_list))
+                (identifier))
+              (argument_list
+                (identifier)))))
         (while_statement
           (binary_expression
             (identifier)
             (operator)
             (identifier))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments)
-            (identifier)
-            (argument_list
-              (identifier)))))))
+            (postfix_expression
+              (postfix_expression
+                (postfix_expression
+                  (postfix_expression
+                    (postfix_expression
+                      (identifier)
+                      (identifier))
+                    (argument_list)))
+                (identifier))
+              (argument_list
+                (identifier))))))))
   (named_declaration
     (declaration_name
       (identifier))

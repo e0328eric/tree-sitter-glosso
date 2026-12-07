@@ -192,7 +192,8 @@ main :: () { if ready value := 3 #align 8; }
         (if_statement
           (identifier)
           (variable_declaration
-            (if_variable_declaration_start)
+            (binding_list
+              (identifier))
             (integer_literal)
             (variable_attribute
               (variable_attribute_directive)
@@ -287,11 +288,13 @@ main :: (text: str, ready: bool) {
               (if_statement
                 (identifier)
                 (expression_statement
-                  (if_call_start)
-                  (if_call_arguments))
+                  (postfix_expression
+                    (identifier)
+                    (argument_list)))
                 (expression_statement
-                  (if_call_start)
-                  (if_call_arguments)))))
+                  (postfix_expression
+                    (identifier)
+                    (argument_list))))))
           (default_clause))
         (static_if_statement
           (identifier)
@@ -361,12 +364,14 @@ main :: (value: s64) {
             (if_statement
               (identifier)
               (expression_statement
-                (if_call_start)
-                (if_call_arguments))
+                (postfix_expression
+                  (identifier)
+                  (argument_list)))
               (comment)
               (expression_statement
-                (if_call_start)
-                (if_call_arguments))))
+                (postfix_expression
+                  (identifier)
+                  (argument_list)))))
           (default_clause
             (comment)))
         (switch_statement
@@ -382,8 +387,10 @@ main :: (value: s64) {
         (if_statement
           (identifier)
           (expression_statement
-            (if_call_start)
-            (if_call_arguments))
+            (postfix_expression
+              (identifier)
+              (argument_list)))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments)))))))
+            (postfix_expression
+              (identifier)
+              (argument_list))))))))

@@ -115,25 +115,24 @@ main :: () {
         (if_statement
           (pattern_test_expression
             (pattern_arm
-              (optional_pattern
+              (unary_expression
                 (prefix_operator)
-                (pattern_binding
-                  (identifier)))
+                (identifier))
               (postfix_expression
                 (identifier)
                 (argument_list
                   (integer_literal)))))
           (expression_statement
-            (if_call_start)
-            (if_call_arguments
-              (string_literal)
-              (identifier))))
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (string_literal)
+                (identifier)))))
         (expression_statement
           (pattern_binding_expression
-            (optional_pattern
+            (unary_expression
               (prefix_operator)
-              (pattern_binding
-                (identifier)))
+              (identifier))
             (postfix_expression
               (identifier)
               (argument_list
@@ -144,29 +143,28 @@ main :: () {
           (identifier)
           (operator)
           (pattern_case_clause
-            (optional_pattern
-              (prefix_operator)
-              (range_pattern
-                (integer_literal)
-                (range_operator)
-                (integer_literal)))
+            (range_expression
+              (unary_expression
+                (prefix_operator)
+                (integer_literal))
+              (range_operator)
+              (integer_literal))
             (expression_statement
               (postfix_expression
                 (identifier)
                 (argument_list
                   (string_literal)))))
           (pattern_case_clause
-            (or_pattern
-              (optional_pattern
+            (binary_expression
+              (unary_expression
                 (prefix_operator)
-                (optional_pattern
+                (unary_expression
                   (prefix_operator)
-                  (pattern_binding
-                    (identifier))))
-              (optional_pattern
+                  (identifier)))
+              (operator)
+              (unary_expression
                 (prefix_operator)
-                (pattern_binding
-                  (identifier))))
+                (identifier)))
             (expression_statement
               (postfix_expression
                 (identifier)

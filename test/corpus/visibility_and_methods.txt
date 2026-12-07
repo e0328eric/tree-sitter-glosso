@@ -196,7 +196,7 @@ Record ::: {
 
 (source_file
   (inherent_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (inherent_method
       (identifier)
@@ -325,12 +325,10 @@ Box($T) ::: where true {
   (feature_directive
     (identifier))
   (inherent_declaration
-    (type_constructor_pattern
-      (generic_type_constructor_pattern
-        (identifier)
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (generic_type
+      (identifier)
+      (generic_type_variable
+        (identifier)))
     (where_clause
       (boolean_literal))
     (inherent_method
@@ -386,12 +384,10 @@ Box($T) ::: where true {
   (feature_directive
     (identifier))
   (inherent_declaration
-    (type_constructor_pattern
-      (generic_type_constructor_pattern
-        (identifier)
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (generic_type
+      (identifier)
+      (generic_type_variable
+        (identifier)))
     (where_clause
       (boolean_literal))
     (inherent_method
@@ -438,11 +434,9 @@ $E!$T ::: where true {
 
 (source_file
   (inherent_declaration
-    (type_constructor_pattern
-      (optional_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (optional_type
+      (generic_type_variable
+        (identifier)))
     (inherent_method
       (identifier)
       (function_declaration
@@ -500,14 +494,11 @@ $E!$T ::: where true {
     (identifier)
     (region_audience))
   (inherent_declaration
-    (type_constructor_pattern
-      (result_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (result_type
+      (generic_type_variable
+        (identifier))
+      (generic_type_variable
+        (identifier)))
     (where_clause
       (boolean_literal))
     (inherent_method
@@ -524,11 +515,9 @@ $E!$T ::: where true {
   (feature_directive
     (identifier))
   (inherent_declaration
-    (type_constructor_pattern
-      (array_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (array_type
+      (generic_type_variable
+        (identifier)))
     (inherent_method
       (identifier)
       (function_declaration
@@ -542,12 +531,10 @@ $E!$T ::: where true {
         (magic_directive
           (string_literal)))))
   (inherent_declaration
-    (type_constructor_pattern
-      (array_type_constructor_pattern
-        (integer_literal)
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (array_type
+      (integer_literal)
+      (generic_type_variable
+        (identifier)))
     (inherent_method
       (identifier)
       (function_declaration
@@ -568,11 +555,9 @@ $E!$T ::: where true {
   (feature_directive
     (identifier))
   (inherent_declaration
-    (type_constructor_pattern
-      (array_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (array_type
+      (generic_type_variable
+        (identifier)))
     (inherent_method
       (identifier)
       (function_declaration
@@ -601,12 +586,10 @@ Box($T) ::: instance Clone {
 
 (source_file
   (instance_declaration
-    (type_constructor_pattern
-      (generic_type_constructor_pattern
-        (identifier)
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (generic_type
+      (identifier)
+      (generic_type_variable
+        (identifier)))
     (identifier)
     (instance_associated_type
       (declaration_name
@@ -691,8 +674,7 @@ METHODS :: #code {
       (code_expression
         (code_block
           (inherent_declaration
-            (type_constructor_pattern
-              (identifier))
+            (identifier)
             (inherent_method
               (identifier)
               (function_declaration
@@ -815,7 +797,7 @@ Point ::: {
 
 (source_file
   (inherent_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (inherent_method
       (identifier)

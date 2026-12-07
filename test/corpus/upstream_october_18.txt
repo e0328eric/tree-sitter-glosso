@@ -47,7 +47,7 @@ match_value :: (value: ?s64, limit: s64) -> s64 {
           (identifier)
           (operator)
           (pattern_case_clause
-            (optional_pattern
+            (unary_expression
               (prefix_operator)
               (constant_pattern
                 (constant_pattern_operator)
@@ -55,10 +55,9 @@ match_value :: (value: ?s64, limit: s64) -> s64 {
             (return_statement
               (integer_literal)))
           (pattern_case_clause
-            (optional_pattern
+            (unary_expression
               (prefix_operator)
-              (pattern_binding
-                (identifier)))
+              (identifier))
             (binary_expression
               (identifier)
               (operator)
@@ -67,7 +66,7 @@ match_value :: (value: ?s64, limit: s64) -> s64 {
               (identifier)))
           (pattern_case_clause
             (null_literal)
-            (optional_pattern
+            (unary_expression
               (prefix_operator)
               (integer_literal))
             (return_statement
@@ -77,12 +76,12 @@ match_value :: (value: ?s64, limit: s64) -> s64 {
             (identifier)
             (operator)
             (pattern_case_clause
-              (optional_pattern
+              (unary_expression
                 (prefix_operator)
                 (constant_pattern
                   (constant_pattern_operator)
                   (identifier)))
-              (optional_pattern
+              (unary_expression
                 (prefix_operator)
                 (integer_literal))
               (binary_expression
@@ -134,16 +133,15 @@ match_value :: (value: ?s64) -> s64 {
           (operator)
           (pattern_case_clause
             (null_literal)
-            (optional_pattern
+            (unary_expression
               (prefix_operator)
               (integer_literal))
             (return_statement
               (integer_literal)))
           (pattern_case_clause
-            (optional_pattern
+            (unary_expression
               (prefix_operator)
-              (pattern_binding
-                (identifier)))
+              (identifier))
             (binary_expression
               (identifier)
               (operator)
@@ -161,7 +159,7 @@ match_value :: (value: ?s64) -> s64 {
             (operator)
             (pattern_case_clause
               (null_literal)
-              (optional_pattern
+              (unary_expression
                 (prefix_operator)
                 (integer_literal))
               (expression_statement
@@ -422,26 +420,9 @@ main :: () {
           (binary_expression
             (binary_expression
               (binary_expression
+                (identifier)
+                (operator)
                 (binary_expression
-                  (binary_expression
-                    (binary_expression
-                      (identifier)
-                      (operator)
-                      (postfix_expression
-                        (postfix_expression
-                          (postfix_expression
-                            (identifier)
-                            (identifier))
-                          (index_suffix
-                            (binary_expression
-                              (identifier)
-                              (operator)
-                              (integer_literal))))
-                        (identifier)))
-                    (operator)
-                    (shorthand_member_expression
-                      (identifier)))
-                  (operator)
                   (postfix_expression
                     (postfix_expression
                       (postfix_expression
@@ -452,11 +433,28 @@ main :: () {
                           (identifier)
                           (operator)
                           (integer_literal))))
-                    (identifier)))
-                (operator)
-                (identifier))
+                    (identifier))
+                  (operator)
+                  (shorthand_member_expression
+                    (identifier))))
               (operator)
-              (integer_literal))
+              (binary_expression
+                (postfix_expression
+                  (postfix_expression
+                    (postfix_expression
+                      (identifier)
+                      (identifier))
+                    (index_suffix
+                      (binary_expression
+                        (identifier)
+                        (operator)
+                        (integer_literal))))
+                  (identifier))
+                (operator)
+                (binary_expression
+                  (identifier)
+                  (operator)
+                  (integer_literal))))
             (operator)
             (postfix_expression
               (identifier)
@@ -478,16 +476,16 @@ main :: () {
             (binary_expression
               (binary_expression
                 (binary_expression
-                  (binary_expression
-                    (binary_expression
-                      (identifier)
-                      (operator)
-                      (integer_literal))
-                    (operator)
-                    (identifier))
+                  (identifier)
                   (operator)
-                  (identifier))
+                  (integer_literal))
                 (operator)
+                (binary_expression
+                  (identifier)
+                  (operator)
+                  (identifier)))
+              (operator)
+              (binary_expression
                 (postfix_expression
                   (postfix_expression
                     (identifier)
@@ -503,9 +501,9 @@ main :: () {
                               (identifier))
                             (operator)
                             (identifier))))))
-                  (identifier)))
-              (operator)
-              (integer_literal))
+                  (identifier))
+                (operator)
+                (integer_literal)))
             (operator)
             (postfix_expression
               (identifier)
@@ -773,7 +771,7 @@ main :: (pointer: *const volatile Box) {
         (named_type
           (identifier)))))
   (inherent_declaration
-    (type_constructor_pattern
+    (named_type
       (identifier))
     (inherent_method
       (identifier)

@@ -1,0 +1,218 @@
+================================================================================
+applied projections in result types
+================================================================================
+
+wrap :: (#empty: $P, value: $T) -> Pointer_Family(P).Pointer(T) where Pointer_Family(P) {
+    return Pointer_Family(P).make(value);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (empty_parameter
+          (generic_type_variable
+            (identifier)))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type_variable
+            (identifier))))
+      (arrow)
+      (applied_projection_type
+        (generic_type
+          (identifier)
+          (named_type
+            (identifier))
+          (identifier))
+        (named_type
+          (identifier)))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (block
+        (return_statement
+          (postfix_expression
+            (postfix_expression
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier)))
+              (identifier))
+            (argument_list
+              (identifier))))))))
+
+================================================================================
+applied projections in parameter and variable types
+================================================================================
+
+unwrap :: (#empty: $P, boxed: Pointer_Family(P).Pointer($T)) -> T where Pointer_Family(P) {
+    slot: Pointer_Family(P).Pointer(T) = boxed;
+    raw := cast(Pointer_Family(P).Pointer(T)) slot;
+    return Pointer_Family(P).read(raw);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (empty_parameter
+          (generic_type_variable
+            (identifier)))
+        (parameter
+          (binding_list
+            (identifier))
+          (applied_projection_type
+            (generic_type
+              (identifier)
+              (named_type
+                (identifier))
+              (identifier))
+            (generic_type_variable
+              (identifier)))))
+      (arrow)
+      (named_type
+        (identifier))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (applied_projection_type
+            (generic_type
+              (identifier)
+              (named_type
+                (identifier))
+              (identifier))
+            (named_type
+              (identifier)))
+          (identifier))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (cast_expression
+            (applied_projection_type
+              (generic_type
+                (identifier)
+                (named_type
+                  (identifier))
+                (identifier))
+              (named_type
+                (identifier)))
+            (identifier)))
+        (return_statement
+          (postfix_expression
+            (postfix_expression
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier)))
+              (identifier))
+            (argument_list
+              (identifier))))))))
+
+================================================================================
+applied projections nest in arguments and results
+================================================================================
+
+Tree :: struct(PF: type, T: type) where Pointer_Family(PF) {
+    kids: [..]Pointer_Family(PF).Pointer(Tree(PF, T));
+}
+
+convert :: (#empty: $P, f: (Pointer_Family(P).Pointer($A)) -> $B) -> ?Pointer_Family(P).Pointer(B)
+    where Pointer_Family(P) {
+    return null;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (type_header
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier)))
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier))))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (struct_field
+        (identifier)
+        (array_type
+          (applied_projection_type
+            (generic_type
+              (identifier)
+              (named_type
+                (identifier))
+              (identifier))
+            (generic_type
+              (identifier)
+              (named_type
+                (identifier))
+              (named_type
+                (identifier))))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (empty_parameter
+          (generic_type_variable
+            (identifier)))
+        (parameter
+          (binding_list
+            (identifier))
+          (function_type
+            (type_element
+              (applied_projection_type
+                (generic_type
+                  (identifier)
+                  (named_type
+                    (identifier))
+                  (identifier))
+                (generic_type_variable
+                  (identifier))))
+            (arrow)
+            (generic_type_variable
+              (identifier)))))
+      (arrow)
+      (optional_type
+        (applied_projection_type
+          (generic_type
+            (identifier)
+            (named_type
+              (identifier))
+            (identifier))
+          (named_type
+            (identifier))))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (block
+        (return_statement
+          (null_literal))))))

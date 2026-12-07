@@ -54,7 +54,8 @@ clear :: (values: [..]s64) {
           (identifier)
           (identifier)
           (assignment_statement
-            (if_assignment_start)
+            (postfix_expression
+              (identifier))
             (integer_literal)))
         (for_statement
           (unary_expression

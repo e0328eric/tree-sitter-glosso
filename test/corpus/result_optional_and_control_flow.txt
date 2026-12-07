@@ -34,7 +34,7 @@ types :: () {
               (named_type
                 (identifier))))))
       (arrow)
-      (fn_ptr_result_type
+      (result_type
         (named_type
           (identifier))
         (result_type
@@ -45,48 +45,37 @@ types :: () {
               (named_type
                 (identifier))))))))
   (instance_declaration
-    (type_constructor_pattern
-      (optional_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (optional_type
+      (generic_type_variable
+        (identifier)))
     (identifier))
   (instance_declaration
-    (type_constructor_pattern
-      (result_type_constructor_pattern
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (result_type
+      (generic_type_variable
+        (identifier))
+      (generic_type_variable
+        (identifier)))
     (identifier))
   (instance_declaration
-    (type_constructor_pattern
-      (result_type_constructor_pattern
-        (type_constructor_pattern
-          (optional_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))))
-        (type_constructor_pattern
-          (generic_type_variable
-            (identifier)))))
+    (result_type
+      (optional_type
+        (generic_type_variable
+          (identifier)))
+      (generic_type_variable
+        (identifier)))
     (identifier))
   (instance_declaration
-    (type_constructor_pattern
-      (tuple_type_constructor_pattern
-        (type_constructor_pattern
-          (optional_type_constructor_pattern
-            (type_constructor_pattern
-              (generic_type_variable
-                (identifier)))))
-        (type_constructor_pattern
-          (result_type_constructor_pattern
-            (type_constructor_pattern
-              (identifier))
-            (type_constructor_pattern
-              (identifier))))))
+    (tuple_type
+      (type_element
+        (optional_type
+          (generic_type_variable
+            (identifier))))
+      (type_element
+        (result_type
+          (named_type
+            (identifier))
+          (named_type
+            (identifier)))))
     (identifier))
   (named_declaration
     (declaration_name
@@ -207,10 +196,9 @@ compare :: (value: s32) {
       (block
         (expression_statement
           (pattern_binding_expression
-            (optional_pattern
+            (unary_expression
               (prefix_operator)
-              (pattern_binding
-                (identifier)))
+              (identifier))
             (identifier)
             (block
               (return_statement
