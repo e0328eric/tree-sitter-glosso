@@ -1290,10 +1290,11 @@ module.exports = grammar({
           seq(".", field("field", choice($.identifier, $.code_splice_identifier, $.quoted_operator, alias($._tuple_index, $.integer_literal)))),
           ".*",
           ".&",
+          ".&!",
           field("arguments", $.argument_list),
           field("index", $.index_suffix),
           field("index", $.qualified_index_suffix),
-          seq(".", "cast", "(", field("type", $._type), ")"),
+          seq(".", $._cast_keyword, "(", field("type", $._type), ")"),
           seq(".", "acast"),
         )),
       )),
@@ -1730,7 +1731,7 @@ module.exports = grammar({
         seq(
           "[",
           "]",
-          repeat(choice("const", "volatile")),
+          optional($._pointer_attributes),
           field("element", $._modified_type),
         ),
         seq(
@@ -1778,8 +1779,20 @@ module.exports = grammar({
         "[",
         "*",
         "]",
-        repeat(choice("const", "volatile")),
+        optional($._pointer_attributes),
         field("element", $._modified_type),
+      ),
+
+    // `*#align 16 u8`: the alignment the pointer promises. Only a literal or
+    // a name here, so `*#align N *u8` stays a pointer to a pointer (the
+    // compiler also takes a parenthesized expression, which this grammar
+    // leaves out to stay inside tree-sitter's parse-table limit).
+    _pointer_attributes: ($) => repeat1(choice("const", "volatile", $.pointer_alignment)),
+
+    pointer_alignment: ($) =>
+      seq(
+        "#align",
+        field("alignment", choice($.integer_literal, $.identifier)),
       ),
 
     layout_type: ($) =>
@@ -1788,7 +1801,7 @@ module.exports = grammar({
     pointer_type: ($) =>
       seq(
         "*",
-        repeat(choice("const", "volatile")),
+        optional($._pointer_attributes),
         field("pointee", $._modified_type),
       ),
 
@@ -1897,13 +1910,13 @@ module.exports = grammar({
           "[",
           "*",
           "]",
-          repeat(choice("const", "volatile")),
+          optional($._pointer_attributes),
           optional(field("element", $.type_constructor_pattern)),
         ),
         seq(
           "[",
           "]",
-          repeat(choice("const", "volatile")),
+          optional($._pointer_attributes),
           optional(field("element", $.type_constructor_pattern)),
         ),
         seq(
@@ -1922,7 +1935,7 @@ module.exports = grammar({
     pointer_type_constructor_pattern: ($) =>
       seq(
         "*",
-        repeat(choice("const", "volatile")),
+        optional($._pointer_attributes),
         field("pointee", $.type_constructor_pattern),
       ),
 
@@ -2095,11 +2108,18 @@ module.exports = grammar({
       prec(
         PREC.unary,
         choice(
-          seq("cast", "(", field("type", $._type), ")", field("value", $._expression)),
+          seq($._cast_keyword, "(", field("type", $._type), ")", field("value", $._expression)),
           seq("cast", field("value", $.autocast_value)),
           seq("acast", field("value", $._expression)),
         ),
       ),
+
+    // `cast,pun,const(T)`: what the conversion may do beyond a plain cast.
+    // The keyword and its modifiers are one token (written without spaces,
+    // as glofmt prints them), which keeps the parse table small.
+    _cast_keyword: ($) => choice("cast", $.modified_cast),
+
+    modified_cast: (_) => token(prec(2, /cast(,(const|volatile|align|pun|addr))+/)),
 
     autocast_value: ($) =>
       choice(
@@ -2374,9 +2394,9 @@ module.exports = grammar({
             field("scope", $._postfix_expression_base),
             field("member", $.scoped_name_suffix),
           ),
-          seq(field("object", $._postfix_expression_base), ".", "cast", "(", field("type", $._type), ")"),
+          seq(field("object", $._postfix_expression_base), ".", $._cast_keyword, "(", field("type", $._type), ")"),
           seq(field("object", $._postfix_expression_base), ".", "acast"),
-          seq(field("object", $._postfix_expression_base), choice(".*", ".&")),
+          seq(field("object", $._postfix_expression_base), choice(".*", ".&", ".&!")),
           prec.dynamic(2, seq(
             field("object", $._postfix_expression_base),
             ".",
@@ -2757,7 +2777,8 @@ module.exports = grammar({
     _pointer_prefix: ($) =>
       choice($._single_pointer_prefix, token(prec(1, /\*\*+/))),
 
-    _reference_prefix: (_) => token(prec(1, /&+/)),
+    // `&x`, `&&x`, and the many-pointer address `&!x` (repeated, `&!&!x`).
+    _reference_prefix: (_) => token(prec(1, /&+|(&!)+/)),
 
     _pattern_alternative_operator: (_) => token(prec(1, "|")),
 

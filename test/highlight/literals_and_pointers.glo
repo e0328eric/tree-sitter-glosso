@@ -52,3 +52,13 @@ unbraced_chain :: (active: bool, value: s64, index: ssize) {
 //                                             ^ variable.parameter
 //                                                    ^ property
 }
+
+repair :: (p: *#align 16 f32, x: s32) {
+//             ^ attribute
+    a := cast,pun,const(*u32) p;
+//       ^ keyword
+    b := p.cast,align(*#align 16 f32);
+//         ^ keyword
+    c := &!x;
+//       ^ operator
+}

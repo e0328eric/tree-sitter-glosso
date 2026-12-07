@@ -24,6 +24,8 @@
   "distinct"
 ] @keyword
 
+(modified_cast) @keyword
+
 (caller_return_statement "`return" @keyword)
 (caller_defer_statement "`defer" @keyword)
 
