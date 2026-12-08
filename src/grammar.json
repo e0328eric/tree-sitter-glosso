@@ -3477,39 +3477,46 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "#raw"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "derive_directive"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "magic_directive"
-              },
-              {
-                "type": "FIELD",
-                "name": "tag_type",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "named_type"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "generic_type"
-                    }
-                  ]
-                }
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_union_directive"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "tag_type",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "named_type"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "generic_type"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_union_directive"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "STRING",
@@ -3525,6 +3532,23 @@
         {
           "type": "STRING",
           "value": "}"
+        }
+      ]
+    },
+    "_union_directive": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "#raw"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "derive_directive"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "magic_directive"
         }
       ]
     },

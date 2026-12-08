@@ -7684,7 +7684,7 @@
         ]
       },
       "tag_type": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -7993,10 +7993,6 @@
     "fields": {}
   },
   {
-    "type": "!",
-    "named": false
-  },
-  {
     "type": "!!",
     "named": false
   },
@@ -8217,19 +8213,11 @@
     "named": false
   },
   {
-    "type": "&&",
-    "named": false
-  },
-  {
     "type": "(",
     "named": false
   },
   {
     "type": ")",
-    "named": false
-  },
-  {
-    "type": "*",
     "named": false
   },
   {
@@ -8390,10 +8378,6 @@
   },
   {
     "type": ">=",
-    "named": false
-  },
-  {
-    "type": "?",
     "named": false
   },
   {
@@ -8735,14 +8719,6 @@
   },
   {
     "type": "{",
-    "named": false
-  },
-  {
-    "type": "|",
-    "named": false
-  },
-  {
-    "type": "||",
     "named": false
   },
   {

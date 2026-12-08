@@ -285,3 +285,34 @@ main :: () {
               (variable_attribute
                 (variable_attribute_directive)
                 (integer_literal)))))))))
+
+================================================================================
+union with two tag types
+:error
+================================================================================
+
+Token :: union u8 u16 { Eof; }
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+union directives around the tag type
+================================================================================
+
+Token :: union u8 #derive(Show) { Eof; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (union_declaration
+      (named_type
+        (identifier))
+      (derive_directive
+        (identifier))
+      (union_field
+        (identifier)))))

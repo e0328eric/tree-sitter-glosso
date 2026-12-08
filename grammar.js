@@ -706,16 +706,18 @@ module.exports = grammar({
       seq(
         "union",
         optional(field("parameters", $.type_header)),
-        repeat(choice(
-          "#raw",
-          $.derive_directive,
-          $.magic_directive,
+        // At most one tag type, with directives on either side.
+        repeat($._union_directive),
+        optional(seq(
           field("tag_type", choice($.named_type, $.generic_type)),
+          repeat($._union_directive),
         )),
         "{",
         repeat($.union_field),
         "}",
       ),
+
+    _union_directive: ($) => choice("#raw", $.derive_directive, $.magic_directive),
 
     union_field: ($) =>
       seq(
