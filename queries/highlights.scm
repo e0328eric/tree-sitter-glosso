@@ -25,8 +25,6 @@
   "distinct"
 ] @keyword
 
-(break_expression) @keyword
-(continue_expression) @keyword
 (cast_modifier) @keyword
 
 (caller_return_statement "`return" @keyword)

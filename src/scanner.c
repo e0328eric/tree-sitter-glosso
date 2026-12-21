@@ -4,6 +4,8 @@ enum TokenType {
   SYMBOLIC_SUFFIX_OPERATOR,
   COMMENT,
   SWITCH_ELSE,
+  JUMP_COLON,
+  LABEL_COLON,
 };
 
 static bool is_space(int32_t c) {
@@ -94,14 +96,67 @@ static bool scan_switch_else(TSLexer *lexer) {
   return true;
 }
 
+// Reads `word` and returns whether it ends there, as a keyword does.
+static bool scan_word(TSLexer *lexer, const char *word) {
+  for (const char *c = word; *c; c++) {
+    if (lexer->lookahead != *c) return false;
+    lexer->advance(lexer, false);
+  }
+  return !is_word_char(lexer->lookahead);
+}
+
+// Whether a block or a loop that a label names begins here: `{`, `while`,
+// `for`, or `#inline` before `while` or `for` (the compiler's
+// `labeled_construct_ahead`).
+static bool labeled_construct_ahead(TSLexer *lexer) {
+  switch (lexer->lookahead) {
+    case '{':
+      return true;
+    case 'w':
+      return scan_word(lexer, "while");
+    case 'f':
+      return scan_word(lexer, "for");
+    case '#':
+      lexer->advance(lexer, false);
+      if (!scan_word(lexer, "inline") || !skip_trivia(lexer)) return false;
+      return lexer->lookahead == 'w' ? scan_word(lexer, "while") : scan_word(lexer, "for");
+    default:
+      return false;
+  }
+}
+
+// The `:` of `break :'outer` and `continue :'outer`, which a label follows,
+// and the `:` of a label definition, `'outer:`, which a block or a loop
+// follows. Any other `:` is left to the grammar's lexer, and so are `::`
+// and `:=`.
+static bool scan_colon(TSLexer *lexer, const bool *valid_symbols) {
+  lexer->advance(lexer, false);
+  if (lexer->lookahead == ':' || lexer->lookahead == '=') return false;
+  lexer->mark_end(lexer);
+  if (!skip_trivia(lexer)) return false;
+  if (valid_symbols[JUMP_COLON] && lexer->lookahead == '\'') {
+    lexer->result_symbol = JUMP_COLON;
+    return true;
+  }
+  if (valid_symbols[LABEL_COLON] && labeled_construct_ahead(lexer)) {
+    lexer->result_symbol = LABEL_COLON;
+    return true;
+  }
+  return false;
+}
+
 bool tree_sitter_glosso_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
-  if (!valid_symbols[COMMENT] && !valid_symbols[SYMBOLIC_SUFFIX_OPERATOR] && !valid_symbols[SWITCH_ELSE]) {
+  if (!valid_symbols[COMMENT] && !valid_symbols[SYMBOLIC_SUFFIX_OPERATOR] && !valid_symbols[SWITCH_ELSE] &&
+      !valid_symbols[JUMP_COLON] && !valid_symbols[LABEL_COLON]) {
     return false;
   }
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
 
   if (valid_symbols[SWITCH_ELSE] && lexer->lookahead == 'e') return scan_switch_else(lexer);
+  if (lexer->lookahead == ':') {
+    return (valid_symbols[JUMP_COLON] || valid_symbols[LABEL_COLON]) && scan_colon(lexer, valid_symbols);
+  }
 
   int32_t first = lexer->lookahead;
   if (!is_operator(first)) return false;

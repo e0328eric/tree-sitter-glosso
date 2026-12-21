@@ -58,8 +58,17 @@ module.exports = grammar({
   // The scanner owns comments, because block comments nest; it tells a
   // symbolic suffix operator from an infix one by looking past trivia to the
   // next delimiter; and it reads `else;`, a switch's default arm, so that a
-  // pending `if` before it ends without a parse-time conflict.
-  externals: ($) => [$._symbolic_suffix_operator, $.comment, $._switch_else],
+  // pending `if` before it ends without a parse-time conflict. It also reads
+  // the `:` of `break :'name` and of `'name: { ... }`: a `:` of the grammar's
+  // own lexer there would conflict with `::` and `:=` in every state after a
+  // `break` or a label, and those states could no longer be merged.
+  externals: ($) => [
+    $._symbolic_suffix_operator,
+    $.comment,
+    $._switch_else,
+    $._jump_colon,
+    $._label_colon,
+  ],
 
   extras: ($) => [/\s/, $.comment],
 
@@ -908,13 +917,19 @@ module.exports = grammar({
     // without its `;`. A block cannot tell it is quoted, so it takes only the
     // form quotes use there, a spliced call (`{ ``arm(selected) }`); the
     // quote's own braces take any statement (`code_block`).
-    block: ($) =>
+    block: ($) => $._block_body,
+
+    _block_body: ($) =>
       seq(
         "{",
         repeat($._statement),
         optional(alias($._splice_tail, $.expression_statement)),
         "}",
       ),
+
+    // `'name: { ... }`, a block that `break :'name` leaves. Where a value is
+    // expected, `break :'name value` gives the block its value.
+    _labeled_block: ($) => seq($._label_definition, $._block_body),
 
     _splice_tail: ($) => prec.right($._splice_chain),
 
@@ -966,6 +981,7 @@ module.exports = grammar({
         $.nested_declaration,
         $.variable_declaration,
         $.block,
+        alias($._labeled_block, $.block),
         $.temp_scope_statement,
         $.inline_bytes_statement,
         $.inline_asm_statement,
@@ -1072,7 +1088,13 @@ module.exports = grammar({
     inline_bytes_statement: ($) =>
       prec.right(seq("#bytes", field("value", $._expression), optional(";"))),
 
-    label_statement: ($) => prec(1, seq($.label, choice(":", ";"))),
+    // `'retry;`, a position that `goto` jumps to.
+    label_statement: ($) => prec(1, seq($.label, ";")),
+
+    // `'name:` before a block or a loop names it for `break :'name` and
+    // `continue :'name`. As in the compiler, its `:` is one only where a
+    // block, `while`, `for` or `#inline` follows it.
+    _label_definition: ($) => seq(field("label", $.label), alias($._label_colon, ":")),
 
     return_statement: ($) =>
       prec(PREC.statement, seq("return", optional(commaSep1($._expression)), ";")),
@@ -1080,14 +1102,37 @@ module.exports = grammar({
     caller_return_statement: ($) =>
       seq("`return", optional(commaSep1($._expression)), ";"),
 
-    break_statement: (_) => prec.right(PREC.statement, seq("break", optional(";"))),
+    break_statement: ($) => prec.right(PREC.statement, seq($._break_body, optional(";"))),
 
-    continue_statement: (_) => prec.right(PREC.statement, seq("continue", optional(";"))),
+    continue_statement: ($) =>
+      prec.right(PREC.statement, seq($._continue_body, optional(";"))),
 
-    while_statement: ($) =>
-      seq("while", field("condition", $._expression), field("body", $._statement)),
+    // `break`, `break value`, `break :'outer` and `break :'outer value`. As in
+    // the compiler, an expression after a `break` is its value, so a `break`
+    // without its `;` takes the start of the next line as one.
+    _break_body: ($) =>
+      prec.right(seq(
+        "break",
+        optional($._jump_label),
+        optional(field("value", $._expression)),
+      )),
 
-    for_statement: ($) =>
+    _continue_body: ($) => seq("continue", optional($._jump_label)),
+
+    // The block or loop a `break` or `continue` names: `:'outer`.
+    _jump_label: ($) => seq(alias($._jump_colon, ":"), field("label", $.label)),
+
+    while_statement: ($) => seq(optional($._label_definition), $._while_loop),
+
+    _while_loop: ($) => seq($._while_head, field("body", $._statement)),
+
+    _while_head: ($) => seq("while", field("condition", $._expression)),
+
+    for_statement: ($) => seq(optional($._label_definition), $._for_loop),
+
+    _for_loop: ($) => seq($._for_head, field("body", $._statement)),
+
+    _for_head: ($) =>
       seq(
         "for",
         optional(field("direction", alias($._less, $.operator))),
@@ -1099,11 +1144,20 @@ module.exports = grammar({
           ":",
         )),
         field("value", $._expression),
-        field("body", $._statement),
       ),
 
-    inline_statement: ($) =>
-      seq("#inline", field("statement", choice($.while_statement, $.for_statement))),
+    inline_statement: ($) => seq(optional($._label_definition), $._inline_loop),
+
+    // In a switch's case list and among a struct literal's fields, an inline
+    // loop generates arms or fields, and takes no label.
+    _inline_loop: ($) =>
+      seq(
+        "#inline",
+        field("statement", choice(
+          alias($._while_loop, $.while_statement),
+          alias($._for_loop, $.for_statement),
+        )),
+      ),
 
     try_defer_statement: ($) =>
       seq("#try", "defer", field("statement", $._statement)),
@@ -1139,7 +1193,11 @@ module.exports = grammar({
     _pattern_switch_body: ($) =>
       seq(
         "{",
-        repeat(choice($.pattern_case_clause, $.default_clause, $.inline_statement)),
+        repeat(choice(
+          $.pattern_case_clause,
+          $.default_clause,
+          alias($._inline_loop, $.inline_statement),
+        )),
         "}",
       ),
 
@@ -1404,6 +1462,11 @@ module.exports = grammar({
         $.try_expression,
         $.postfix_expression,
         $._primary_expression,
+        // Where a statement may begin, a block or loop is the statement, as
+        // in the compiler.
+        prec(-1, alias($._labeled_block, $.block)),
+        $.while_expression,
+        $.for_expression,
       ),
 
     // `x 'op'` and `x++`: a suffix spelled like an infix operator. It takes
@@ -1546,9 +1609,34 @@ module.exports = grammar({
     return_expression: ($) =>
       prec.right(seq("return", optional(field("value", $._expression)))),
 
-    break_expression: (_) => "break",
+    break_expression: ($) => $._break_body,
 
-    continue_expression: (_) => "continue",
+    continue_expression: ($) => $._continue_body,
+
+    // A loop where a value is expected, as in Zig: `for x: xs { ... } else -1`.
+    // A `break` of the loop gives its value, and `else` gives it when the loop
+    // ends without one. The body is a block.
+    while_expression: ($) =>
+      prec.right(-1, seq(
+        optional($._label_definition),
+        optional("#inline"),
+        $._while_head,
+        field("body", $.block),
+        optional($._loop_else),
+      )),
+
+    for_expression: ($) =>
+      prec.right(-1, seq(
+        optional($._label_definition),
+        optional("#inline"),
+        $._for_head,
+        field("body", $.block),
+        optional($._loop_else),
+      )),
+
+    // One rule for every loop expression's `else`, so that their values share
+    // parse states.
+    _loop_else: ($) => prec.right(-1, seq("else", field("alternative", $._expression))),
 
     // `#pattern p = e` and `#pattern { p = e; q = f }` test; `#pattern p`
     // alone is a pattern value; `#pattern p := e else { ... }` binds or leaves.
@@ -1837,7 +1925,7 @@ module.exports = grammar({
 
     struct_literal_field: ($) =>
       choice(
-        $.inline_statement,
+        alias($._inline_loop, $.inline_statement),
         seq(
           ".",
           field("name", choice($.identifier, $.code_splice_identifier)),

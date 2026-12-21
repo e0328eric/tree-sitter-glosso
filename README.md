@@ -2,7 +2,7 @@
 
 Tree-sitter grammar for Glosso.
 
-It follows the compiler's parser (`../glosso/src/parser.rs`) as of 2026-12-08.
+It follows the compiler's parser (`../glosso/src/parser.rs`) as of 2026-12-15.
 
 ## Design
 
@@ -11,8 +11,8 @@ tree-sitter's limit of 65,535 parse actions. The previous grammar reached
 65,312 actions in 47,509 states. Any new rule failed to generate, so an applied
 associated-function projection such as `Pointer_Family(P).Pointer(T)` could
 not be accepted in a parameter or result type (generic-constraints §20.1,
-§22.3). The current grammar has about 11,200 states and 15,900 actions.
-`src/parser.c` is about 31 MB, and generation takes a few seconds.
+§22.3). The current grammar has about 12,900 states and 16,600 actions.
+`src/parser.c` is about 37 MB, and generation takes a few seconds.
 
 Three choices keep the table small:
 
@@ -78,6 +78,20 @@ expression position used to account for more than half of the table.
   `Va_List(.Win64)`, `Simd(f32, 2 * 4)`, and union tag types with variant tags
   (`union u8 { Eof :: 0; Ident: str :: 7; }`).
 - **Lambdas** take `#capture(=, &total, n = f())` and `#mutable` before the body.
+- **Labels**: `'name:` before a block, a `while` or `for` loop, or an `#inline`
+  loop names it for `break :'name` and `continue :'name`, and `'name;` is a
+  position for `goto`. A `break` takes a value (`break :'search row * 5;`).
+  Where a value is expected, a labelled block is an expression and a loop is a
+  `while_expression` or `for_expression`, whose `else` gives the value when
+  the loop ends without a `break`:
+
+  ```glosso
+  index := for value, i: values { if value > 2 break i; } else -1;
+  sign := 'b: { if n < 0 break :'b -1; break :'b 1; };
+  ```
+
+  Where a statement may begin, a loop or a labelled block is a statement, as in
+  the compiler, so `if c while x {} else y;` gives the `else` to the `if`.
 - **Switches**, runtime or static, are written `subject == { case ...; }`.
   Runtime switches take pattern cases with comma alternatives and guards. A
   switch's `else;` is the default arm even after a nested `if`, and with
@@ -90,8 +104,13 @@ expression position used to account for more than half of the table.
 
 The external scanner in `src/scanner.c` lexes nested block comments. It tells a
 symbolic suffix operator from an infix one by the delimiter that follows, and
-reads `else;` as a switch's default arm. Native builds must compile it alongside
-`src/parser.c`.
+reads `else;` as a switch's default arm. It also reads the `:` of
+`break :'name` and of a label `'name:`, which it takes as one only before a
+block, `while`, `for` or `#inline`, as the compiler does. Read by the grammar's
+own lexer, that `:` would conflict with `::` and `:=` in every state after a
+`break` or a label value, and those states could not be merged: the table
+would grow by about 3,000 states. Native builds must compile the scanner
+alongside `src/parser.c`.
 
 ## Known differences from the compiler
 
@@ -107,7 +126,15 @@ All of them still parse without errors:
 - `[2]s32.[...]` gives the literal to the element, `s32.[...]`, rather than to
   the bracket type `[2]s32`.
 - An expression statement may end with `,`. The compiler allows this only
-  inside an `#inline` loop in an expression, such as `.{ #inline for f: fields { ``f.x, } }`.
+  in an `#inline` loop that generates a switch's arms or a struct literal's
+  fields, such as `.{ #inline for f: fields { ``f.x, } }` in a `#code` quote.
+- A `break` takes the expression after it as its value, as in the compiler,
+  even past the end of a line when its `;` is missing. Before `while`, `for`,
+  `return`, `break`, `continue`, `#insert` and `#inline`, the compiler ends
+  the `break` instead and reads the next statement. (Before `#try defer`, the
+  grammar reports an error.)
+- A `;` after a loop or labelled block that begins a statement makes it an
+  expression statement here, `while c { ... };`. The compiler rejects the `;`.
 
 Checks that the compiler makes after parsing are not part of the grammar. For
 example, it rejects `name @ ...` and a struct alignment written as a single

@@ -1,0 +1,520 @@
+================================================================================
+labelled loops, blocks and jumps
+================================================================================
+
+search :: (target: s64) -> s64 {
+    found := -1;
+    'rows: for row: 0..5 {
+        for column: 0..5 {
+            if row + column > target continue :'rows;
+            if row + column == target {
+                found = row * 5 + column;
+                break :'rows;
+            }
+        }
+    }
+    'done: {
+        if found < 0 break :'done;
+        found += 1;
+    }
+    'spin: while found > 10 { found -= 1; }
+    'copies: #inline for i: 0..2 { if i == 1 continue :'copies; }
+    'retry;
+    return found;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    name: (declaration_name
+      (identifier))
+    (function_declaration
+      parameters: (parameter_list
+        (parameter
+          name: (binding_list
+            (identifier))
+          type: (named_type
+            (identifier))))
+      (arrow)
+      return_type: (named_type
+        (identifier))
+      body: (block
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (unary_expression
+            operator: (prefix_operator)
+            argument: (integer_literal)))
+        (for_statement
+          label: (label)
+          name: (identifier)
+          value: (range_expression
+            start: (integer_literal)
+            operator: (range_operator)
+            end: (integer_literal))
+          body: (block
+            (for_statement
+              name: (identifier)
+              value: (range_expression
+                start: (integer_literal)
+                operator: (range_operator)
+                end: (integer_literal))
+              body: (block
+                (if_statement
+                  condition: (binary_expression
+                    left: (binary_expression
+                      left: (identifier)
+                      operator: (operator)
+                      right: (identifier))
+                    operator: (operator)
+                    right: (identifier))
+                  consequence: (continue_statement
+                    label: (label)))
+                (if_statement
+                  condition: (binary_expression
+                    left: (binary_expression
+                      left: (identifier)
+                      operator: (operator)
+                      right: (identifier))
+                    operator: (operator)
+                    right: (identifier))
+                  consequence: (block
+                    (assignment_statement
+                      left: (identifier)
+                      right: (binary_expression
+                        left: (binary_expression
+                          left: (identifier)
+                          operator: (operator)
+                          right: (integer_literal))
+                        operator: (operator)
+                        right: (identifier)))
+                    (break_statement
+                      label: (label))))))))
+        (block
+          label: (label)
+          (if_statement
+            condition: (binary_expression
+              left: (identifier)
+              operator: (operator)
+              right: (integer_literal))
+            consequence: (break_statement
+              label: (label)))
+          (assignment_statement
+            left: (identifier)
+            operator: (assignment_operator)
+            right: (integer_literal)))
+        (while_statement
+          label: (label)
+          condition: (binary_expression
+            left: (identifier)
+            operator: (operator)
+            right: (integer_literal))
+          body: (block
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (integer_literal))))
+        (inline_statement
+          label: (label)
+          statement: (for_statement
+            name: (identifier)
+            value: (range_expression
+              start: (integer_literal)
+              operator: (range_operator)
+              end: (integer_literal))
+            body: (block
+              (if_statement
+                condition: (binary_expression
+                  left: (identifier)
+                  operator: (operator)
+                  right: (integer_literal))
+                consequence: (continue_statement
+                  label: (label))))))
+        (label_statement
+          (label))
+        (return_statement
+          (identifier))))))
+
+================================================================================
+loops and labelled blocks as values
+================================================================================
+
+first :: (values: []s64) -> s64 {
+    sign := 'b: {
+        if values.count == 0 break :'b 0;
+        break :'b 1;
+    };
+    forever := while true { break 7; };
+    index := for value, i: values { if value > 2 break i; } else -1;
+    copied := #inline for i: 0..3 { if i == 1 break i * 10; } else 0;
+    return 'search: for row: 0..5 {
+        for column: 0..5 {
+            if row == column break :'search row * 5 + column;
+        }
+    } else -1;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    name: (declaration_name
+      (identifier))
+    (function_declaration
+      parameters: (parameter_list
+        (parameter
+          name: (binding_list
+            (identifier))
+          type: (array_type
+            element: (named_type
+              (identifier)))))
+      (arrow)
+      return_type: (named_type
+        (identifier))
+      body: (block
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (block
+            label: (label)
+            (if_statement
+              condition: (binary_expression
+                left: (postfix_expression
+                  object: (identifier)
+                  field: (identifier))
+                operator: (operator)
+                right: (integer_literal))
+              consequence: (break_statement
+                label: (label)
+                value: (integer_literal)))
+            (break_statement
+              label: (label)
+              value: (integer_literal))))
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (while_expression
+            condition: (boolean_literal)
+            body: (block
+              (break_statement
+                value: (integer_literal)))))
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (for_expression
+            name: (identifier)
+            index: (identifier)
+            value: (identifier)
+            body: (block
+              (if_statement
+                condition: (binary_expression
+                  left: (identifier)
+                  operator: (operator)
+                  right: (integer_literal))
+                consequence: (break_statement
+                  value: (identifier))))
+            alternative: (unary_expression
+              operator: (prefix_operator)
+              argument: (integer_literal))))
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (for_expression
+            name: (identifier)
+            value: (range_expression
+              start: (integer_literal)
+              operator: (range_operator)
+              end: (integer_literal))
+            body: (block
+              (if_statement
+                condition: (binary_expression
+                  left: (identifier)
+                  operator: (operator)
+                  right: (integer_literal))
+                consequence: (break_statement
+                  value: (binary_expression
+                    left: (identifier)
+                    operator: (operator)
+                    right: (integer_literal)))))
+            alternative: (integer_literal)))
+        (return_statement
+          (for_expression
+            label: (label)
+            name: (identifier)
+            value: (range_expression
+              start: (integer_literal)
+              operator: (range_operator)
+              end: (integer_literal))
+            body: (block
+              (for_statement
+                name: (identifier)
+                value: (range_expression
+                  start: (integer_literal)
+                  operator: (range_operator)
+                  end: (integer_literal))
+                body: (block
+                  (if_statement
+                    condition: (binary_expression
+                      left: (identifier)
+                      operator: (operator)
+                      right: (identifier))
+                    consequence: (break_statement
+                      label: (label)
+                      value: (binary_expression
+                        left: (binary_expression
+                          left: (identifier)
+                          operator: (operator)
+                          right: (integer_literal))
+                        operator: (operator)
+                        right: (identifier)))))))
+            alternative: (unary_expression
+              operator: (prefix_operator)
+              argument: (integer_literal))))))))
+
+================================================================================
+a loop or labelled block that begins a statement is the statement
+================================================================================
+
+main :: () {
+    if ready while x < 3 x += 1; else x = 0;
+    'b: { break :'b; }
+    total := f(for v: values { break v; } else 0) + 1;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    name: (declaration_name
+      (identifier))
+    (function_declaration
+      parameters: (parameter_list)
+      body: (block
+        (if_statement
+          condition: (identifier)
+          consequence: (while_statement
+            condition: (binary_expression
+              left: (identifier)
+              operator: (operator)
+              right: (integer_literal))
+            body: (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (integer_literal)))
+          alternative: (assignment_statement
+            left: (identifier)
+            right: (integer_literal)))
+        (block
+          label: (label)
+          (break_statement
+            label: (label)))
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (binary_expression
+            left: (postfix_expression
+              function: (identifier)
+              arguments: (argument_list
+                (for_expression
+                  name: (identifier)
+                  value: (identifier)
+                  body: (block
+                    (break_statement
+                      value: (identifier)))
+                  alternative: (integer_literal))))
+            operator: (operator)
+            right: (integer_literal)))))))
+
+================================================================================
+break values
+================================================================================
+
+main :: () {
+    a := while true { break -1; };
+    b := while true { break 'retry; };
+    while true {
+        if done break
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    name: (declaration_name
+      (identifier))
+    (function_declaration
+      parameters: (parameter_list)
+      body: (block
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (while_expression
+            condition: (boolean_literal)
+            body: (block
+              (break_statement
+                value: (unary_expression
+                  operator: (prefix_operator)
+                  argument: (integer_literal))))))
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (while_expression
+            condition: (boolean_literal)
+            body: (block
+              (break_statement
+                value: (label)))))
+        (while_statement
+          condition: (boolean_literal)
+          body: (block
+            (if_statement
+              condition: (identifier)
+              consequence: (break_statement))))))))
+
+================================================================================
+labels and jumps with trivia between their tokens
+================================================================================
+
+main :: () {
+    'outer : for i: 0..3 {
+        'inner: /* scan */ while i < 2 { continue : 'outer; }
+        break :'outer;
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    name: (declaration_name
+      (identifier))
+    (function_declaration
+      parameters: (parameter_list)
+      body: (block
+        (for_statement
+          label: (label)
+          name: (identifier)
+          value: (range_expression
+            start: (integer_literal)
+            operator: (range_operator)
+            end: (integer_literal))
+          body: (block
+            (while_statement
+              label: (label)
+              (comment)
+              condition: (binary_expression
+                left: (identifier)
+                operator: (operator)
+                right: (integer_literal))
+              body: (block
+                (continue_statement
+                  label: (label))))
+            (break_statement
+              label: (label))))))))
+
+================================================================================
+inline loops among struct literal fields generate them
+================================================================================
+
+main :: () {
+    point := .{ .first = for v: values { break v; } else 0, #inline for f: fields { f.x, } };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    name: (declaration_name
+      (identifier))
+    (function_declaration
+      parameters: (parameter_list)
+      body: (block
+        (variable_declaration
+          name: (binding_list
+            (identifier))
+          value: (struct_literal
+            (struct_literal_field
+              name: (identifier)
+              value: (for_expression
+                name: (identifier)
+                value: (identifier)
+                body: (block
+                  (break_statement
+                    value: (identifier)))
+                alternative: (integer_literal)))
+            (struct_literal_field
+              (inline_statement
+                statement: (for_statement
+                  name: (identifier)
+                  value: (identifier)
+                  body: (block
+                    (expression_statement
+                      (postfix_expression
+                        object: (identifier)
+                        field: (identifier)))))))))))))
+
+================================================================================
+labelled loops in a code quote
+================================================================================
+
+BODY :: #code {
+    'outer: for i: 0..2 { if i == 1 break :'outer; }
+    'b: { break :'b; }
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    name: (declaration_name
+      (identifier))
+    (constant_declaration_body
+      value: (code_expression
+        body: (code_block
+          (for_statement
+            label: (label)
+            name: (identifier)
+            value: (range_expression
+              start: (integer_literal)
+              operator: (range_operator)
+              end: (integer_literal))
+            body: (block
+              (if_statement
+                condition: (binary_expression
+                  left: (identifier)
+                  operator: (operator)
+                  right: (integer_literal))
+                consequence: (break_statement
+                  label: (label)))))
+          (block
+            label: (label)
+            (break_statement
+              label: (label))))))))
+
+================================================================================
+a label statement ends with a semicolon
+:error
+================================================================================
+
+main :: () {
+    'retry:
+    x := 1;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+a loop used as a value takes a block
+:error
+================================================================================
+
+main :: () {
+    x := while ready step(); else 0;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file)

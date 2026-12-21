@@ -245,7 +245,6 @@ TYPED : int := 2;
 INFERRED : := 3;
 
 main :: () {
-'colon:
 'semicolon;
   a ::= 0;
   b : int := 0;
@@ -280,8 +279,6 @@ main :: () {
     (function_declaration
       (parameter_list)
       (block
-        (label_statement
-          (label))
         (label_statement
           (label))
         (variable_declaration

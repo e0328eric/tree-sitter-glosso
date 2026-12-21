@@ -1,0 +1,23 @@
+search :: (values: []s64) -> s64 {
+    'rows: for value, i: values {
+//  ^ label
+//         ^ keyword
+        if value == 0 continue :'rows;
+//                    ^ keyword
+//                              ^ label
+        if value < 0 break :'rows;
+//                   ^ keyword
+//                          ^ label
+    }
+    x := #inline for i: 0..2 { break i; } else 0;
+//       ^ attribute
+//               ^ keyword
+//                             ^ keyword
+//                                        ^ keyword
+    'retry;
+//  ^ label
+    return 'b: { break :'b x; };
+//         ^ label
+//               ^ keyword
+//                      ^ label
+}
