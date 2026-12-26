@@ -52,3 +52,42 @@ Record ::: {
         return #self.value;
     }
 }
+
+#import,hide "forum.glo" {Thread, helper};
+// <- attribute
+//      ^ attribute
+//           ^ string
+//                        ^ type
+//                                ^ variable
+
+Forum :: #export,hide "forum.glo" {Thread};
+//       ^ attribute
+//               ^ attribute
+//                    ^ string
+//                                 ^ type
+
+Point :: (#import "geometry.glo").Point;
+//        ^ attribute
+//                ^ string
+
+draw :: (at: (#import "geometry.glo").Point, rows: Kit.Table(s64)) {
+// <- function
+//            ^ attribute
+//                    ^ string
+//                                    ^ type
+//                                                 ^ type
+//                                                     ^ type
+//                                                           ^ type.builtin
+    (#import "log.glo").start(at);
+//   ^ attribute
+//           ^ string
+//                      ^ function.method.call
+}
+
+(#import "geometry.glo").Point ::: instance Kit.Area {
+//^ attribute
+//       ^ string
+//                       ^ type
+//                                          ^ type
+//                                              ^ type
+}

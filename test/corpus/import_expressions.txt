@@ -1,0 +1,765 @@
+================================================================================
+import expressions as values
+================================================================================
+
+ORIGIN :: (#import "geometry.glo").Point.{ 1, 2 };
+Csv :: #import "csv.glo";
+main :: () {
+  Tsv :: #import "tsv.glo";
+  (#import "log.glo").start("run");
+  for row: (#import "csv.glo"(',', HEADER = true)).rows(text) { check(Tsv, #import "csv.glo"); }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (postfix_expression
+        (postfix_expression
+          (parenthesized_expression
+            (import_expression
+              (string_literal)))
+          (identifier))
+        (struct_literal
+          (struct_literal_field
+            (integer_literal))
+          (struct_literal_field
+            (integer_literal))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (qualified_import_declaration
+      (string_literal)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (import_expression
+            (string_literal)))
+        (expression_statement
+          (postfix_expression
+            (postfix_expression
+              (parenthesized_expression
+                (import_expression
+                  (string_literal)))
+              (identifier))
+            (argument_list
+              (string_literal))))
+        (for_statement
+          (identifier)
+          (postfix_expression
+            (postfix_expression
+              (parenthesized_expression
+                (import_expression
+                  (string_literal)
+                  (module_argument_list
+                    (quoted_operator)
+                    (module_named_argument
+                      (identifier)
+                      (boolean_literal)))))
+              (identifier))
+            (argument_list
+              (identifier)))
+          (block
+            (expression_statement
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier)
+                  (import_expression
+                    (string_literal)))))))))))
+
+================================================================================
+the value of an ifx may be an import
+================================================================================
+
+Handle :: ifx NATIVE (#import "native.glo").Handle else (#import "web.glo"(64)).Handle;
+Store :: ifx n > 2 && ready() #import "file_store.glo" else #import "memory_store.glo";
+size := ifx ready(1) (#import "a.glo"("(#")).size(2) else f (#import "b.glo").size;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (ifx_expression
+        (identifier)
+        (postfix_expression
+          (parenthesized_expression
+            (import_expression
+              (string_literal)))
+          (identifier))
+        (postfix_expression
+          (parenthesized_expression
+            (import_expression
+              (string_literal)
+              (module_argument_list
+                (integer_literal))))
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (ifx_expression
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (operator)
+            (integer_literal))
+          (operator)
+          (postfix_expression
+            (identifier)
+            (argument_list)))
+        (import_expression
+          (string_literal))
+        (import_expression
+          (string_literal)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (ifx_expression
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (integer_literal)))
+        (postfix_expression
+          (postfix_expression
+            (parenthesized_expression
+              (import_expression
+                (string_literal)
+                (module_argument_list
+                  (string_literal))))
+            (identifier))
+          (argument_list
+            (integer_literal)))
+        (postfix_expression
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (import_expression
+                (string_literal))))
+          (identifier))))))
+
+================================================================================
+an import before the `else` of an `ifx` is its value
+================================================================================
+
+Store :: ifx TESTING (#import "a.glo") else (#import "b.glo");
+Store :: ifx n == 1 (#import "a.glo"(4)) /* small */ else ifx ready(n) (#import "b.glo") else Other;
+size :: ifx small(#import "a.glo") 1 else 2;
+size :: ifx small (#import "a.glo") 1 else 2;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (ifx_expression
+        (identifier)
+        (parenthesized_expression
+          (import_expression
+            (string_literal)))
+        (parenthesized_expression
+          (import_expression
+            (string_literal))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (ifx_expression
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer_literal))
+        (parenthesized_expression
+          (import_expression
+            (string_literal)
+            (module_argument_list
+              (integer_literal))))
+        (comment)
+        (ifx_expression
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))
+          (parenthesized_expression
+            (import_expression
+              (string_literal)))
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (ifx_expression
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (import_expression
+              (string_literal))))
+        (integer_literal)
+        (integer_literal))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (ifx_expression
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (import_expression
+              (string_literal))))
+        (integer_literal)
+        (integer_literal)))))
+
+================================================================================
+an import after a condition and a space starts the body
+================================================================================
+
+main :: () {
+  if VERBOSE (#import "log.glo").start(); else (#import "log.glo").stop();
+  #if n > 3 && VERBOSE (#import "log.glo"(64)).start();
+  while more() (#import "log.glo").next();
+  for i: 0..n (#import "log.glo").write(i);
+  if ready(#import "log.glo") done();
+  if VERBOSE(#import "log.glo").on() done();
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (if_statement
+          (identifier)
+          (expression_statement
+            (postfix_expression
+              (postfix_expression
+                (parenthesized_expression
+                  (import_expression
+                    (string_literal)))
+                (identifier))
+              (argument_list)))
+          (expression_statement
+            (postfix_expression
+              (postfix_expression
+                (parenthesized_expression
+                  (import_expression
+                    (string_literal)))
+                (identifier))
+              (argument_list))))
+        (static_if_statement
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer_literal))
+            (operator)
+            (identifier))
+          (expression_statement
+            (postfix_expression
+              (postfix_expression
+                (parenthesized_expression
+                  (import_expression
+                    (string_literal)
+                    (module_argument_list
+                      (integer_literal))))
+                (identifier))
+              (argument_list))))
+        (while_statement
+          (postfix_expression
+            (identifier)
+            (argument_list))
+          (expression_statement
+            (postfix_expression
+              (postfix_expression
+                (parenthesized_expression
+                  (import_expression
+                    (string_literal)))
+                (identifier))
+              (argument_list))))
+        (for_statement
+          (identifier)
+          (range_expression
+            (integer_literal)
+            (range_operator)
+            (identifier))
+          (expression_statement
+            (postfix_expression
+              (postfix_expression
+                (parenthesized_expression
+                  (import_expression
+                    (string_literal)))
+                (identifier))
+              (argument_list
+                (identifier)))))
+        (if_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (import_expression
+                (string_literal))))
+          (expression_statement
+            (postfix_expression
+              (identifier)
+              (argument_list))))
+        (if_statement
+          (postfix_expression
+            (postfix_expression
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (import_expression
+                    (string_literal))))
+              (identifier))
+            (argument_list))
+          (expression_statement
+            (postfix_expression
+              (identifier)
+              (argument_list))))))))
+
+================================================================================
+import expressions and modules in types
+================================================================================
+
+draw :: (at: (#import "geometry.glo").Point, rows: []*(#import "table.glo"(4)).Table(s64)) -> (#import "status.glo").Status {}
+Table :: struct(M: Namespace) { rows: [..]M.Row; }
+total :: (M: Namespace, t: *Table(M), #comptime N: Namespace) -> Pair(M.Sum, N.Sum) {}
+last :: (t: *Table(#import "csv.glo"), n: s64) -> (#import "csv.glo").Row {}
+Table($M) ::: { count :: (*#self) -> s64 { return #self.rows.count; } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (parenthesized_expression
+              (import_expression
+                (string_literal)))
+            (identifier)))
+        (parameter
+          (binding_list
+            (identifier))
+          (array_type
+            (pointer_type
+              (generic_type
+                (parenthesized_expression
+                  (import_expression
+                    (string_literal)
+                    (module_argument_list
+                      (integer_literal))))
+                (identifier)
+                (named_type
+                  (identifier)))))))
+      (arrow)
+      (named_type
+        (parenthesized_expression
+          (import_expression
+            (string_literal)))
+        (identifier))
+      (block)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (type_header
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier))))
+      (struct_field
+        (identifier)
+        (array_type
+          (named_type
+            (identifier)
+            (identifier))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier)))
+        (parameter
+          (binding_list
+            (identifier))
+          (pointer_type
+            (generic_type
+              (identifier)
+              (named_type
+                (identifier)))))
+        (comptime_parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (generic_type
+        (identifier)
+        (named_type
+          (identifier)
+          (identifier))
+        (named_type
+          (identifier)
+          (identifier)))
+      (block)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (pointer_type
+            (generic_type
+              (identifier)
+              (import_expression
+                (string_literal)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (parenthesized_expression
+          (import_expression
+            (string_literal)))
+        (identifier))
+      (block)))
+  (inherent_declaration
+    (generic_type
+      (identifier)
+      (generic_type_variable
+        (identifier)))
+    (inherent_method
+      (identifier)
+      (function_declaration
+        (parameter_list
+          (receiver_parameter
+            (self_expression)))
+        (arrow)
+        (named_type
+          (identifier))
+        (block
+          (return_statement
+            (postfix_expression
+              (postfix_expression
+                (self_expression)
+                (identifier))
+              (identifier))))))))
+
+================================================================================
+qualified names where a declaration is named
+================================================================================
+
+(#import "geometry.glo").Point ::: instance (#import "shape.glo").Area { }
+Row ::: instance Kit.Show where Kit.Eq(Row) { }
+Id :: distinct s64 #derive(Kit.Show, (#import "kit.glo").Eq);
+Pair :: struct #derive(Show, Kit.Eq) { x: s64; }
+puts :: (text: cstr) -> s32 #foreign Libraries.c "puts";
+exit :: (code: s32) #foreign (#import "libraries.glo").c;
+show_all :: (values: ...Kit.Show) {}
+sort_all :: (values: ...(Kit.Show && (#import "order.glo").Ord && Eq)) {}
+main :: () {
+  for :Kit.each x: xs { use(x); }
+  for :(#import "loops.glo").backwards *x, i: xs { use(x, i); }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (instance_declaration
+    (named_type
+      (parenthesized_expression
+        (import_expression
+          (string_literal)))
+      (identifier))
+    (named_type
+      (parenthesized_expression
+        (import_expression
+          (string_literal)))
+      (identifier)))
+  (instance_declaration
+    (named_type
+      (identifier))
+    (named_type
+      (identifier)
+      (identifier))
+    (where_clause
+      (postfix_expression
+        (postfix_expression
+          (identifier)
+          (identifier))
+        (argument_list
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (distinct_type_declaration
+      (named_type
+        (identifier))
+      (distinct_derive_directive
+        (named_type
+          (identifier)
+          (identifier))
+        (named_type
+          (parenthesized_expression
+            (import_expression
+              (string_literal)))
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_modifier
+        (derive_directive
+          (identifier)
+          (named_type
+            (identifier)
+            (identifier))))
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (foreign_directive
+        (qualified_name
+          (identifier)
+          (identifier))
+        (string_literal))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (foreign_directive
+        (qualified_name
+          (parenthesized_expression
+            (import_expression
+              (string_literal)))
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (variadic_type
+            (named_type
+              (identifier)
+              (identifier)))))
+      (block)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (variadic_type
+            (variadic_constraint
+              (named_type
+                (identifier)
+                (identifier))
+              (named_type
+                (parenthesized_expression
+                  (import_expression
+                    (string_literal)))
+                (identifier))
+              (identifier)))))
+      (block)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (for_statement
+          (qualified_name
+            (identifier)
+            (identifier))
+          (identifier)
+          (identifier)
+          (block
+            (expression_statement
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier))))))
+        (for_statement
+          (qualified_name
+            (parenthesized_expression
+              (import_expression
+                (string_literal)))
+            (identifier))
+          (for_pointer_binder)
+          (identifier)
+          (identifier)
+          (identifier)
+          (block
+            (expression_statement
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier)
+                  (identifier))))))))))
+
+================================================================================
+imports and exports that hide names
+================================================================================
+
+#import,hide "forum.glo" { Thread };
+#import,hide "Prelude" { Show, Element.Output, '+' };
+#export,hide "./core.glo"(3) { Tokens, };
+Forum :: #import,hide "forum.glo" { Thread };
+Api :: #export,hide "./api.glo" { Internal };
+hide :: (hide: s64) -> s64 { return hide; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (import_modifier)
+    (string_literal)
+    (import_list
+      (identifier)))
+  (import_declaration
+    (import_modifier)
+    (string_literal)
+    (import_list
+      (identifier)
+      (import_member
+        (identifier)
+        (identifier))
+      (quoted_operator)))
+  (export_declaration
+    (import_modifier)
+    (string_literal)
+    (module_argument_list
+      (integer_literal))
+    (import_list
+      (identifier)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (qualified_import_declaration
+      (import_modifier)
+      (string_literal)
+      (import_list
+        (identifier))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (qualified_export_declaration
+      (import_modifier)
+      (string_literal)
+      (import_list
+        (identifier))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (identifier))))))
+
+================================================================================
+imports take no only modifier
+:error
+================================================================================
+
+#import,only "Prelude" { Show };
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+an import expression takes no list
+:error
+================================================================================
+
+X :: (#import "kit.glo" { Point }).Point;
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+an import expression takes no modifier
+:error
+================================================================================
+
+X :: (#import,hide "kit.glo" { Point }).Size;
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+a type names what an import holds in parentheses
+:error
+================================================================================
+
+area :: (at: #import "geometry.glo".Point) {}
+
+--------------------------------------------------------------------------------
+
+(source_file)

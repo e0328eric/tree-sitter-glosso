@@ -808,7 +808,7 @@ main :: () { return 1 }
 bodyless typeclass directives reject bodies
 ================================================================================
 
-Bad :: typeclass () {
+Bad :: typeclass (T: type) {
   intrinsic :: () #magic "intrinsic" {}
 }
 
@@ -819,6 +819,10 @@ Bad :: typeclass () {
     (declaration_name
       (identifier))
     (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (named_type
+          (identifier)))
       (typeclass_method_signature
         (declaration_name
           (identifier))

@@ -135,7 +135,6 @@ nested type declarations and temporary scopes
 main :: () {
     Local_Flags :: enum_flags u8 { X; }
     Callback :: #fn_ptr(x: s64) -> s64;
-    Local_Class :: typeclass (T: type) {}
     #temp_scope {
         s: Shape;
     }
@@ -170,14 +169,6 @@ main :: () {
             (arrow)
             (named_type
               (identifier))))
-        (nested_declaration
-          (declaration_name
-            (identifier))
-          (typeclass_declaration
-            (typeclass_parameter
-              (identifier)
-              (named_type
-                (identifier)))))
         (temp_scope_statement
           (block
             (variable_declaration

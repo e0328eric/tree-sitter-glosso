@@ -6,6 +6,7 @@ enum TokenType {
   SWITCH_ELSE,
   JUMP_COLON,
   LABEL_COLON,
+  IMPORT_AHEAD,
 };
 
 static bool is_space(int32_t c) {
@@ -145,13 +146,63 @@ static bool scan_colon(TSLexer *lexer, const bool *valid_symbols) {
   return false;
 }
 
+// Skips a string whose opening quote is the lookahead.
+static bool skip_string(TSLexer *lexer) {
+  lexer->advance(lexer, false);
+  while (lexer->lookahead != '"') {
+    if (lexer->lookahead == '\\') lexer->advance(lexer, false);
+    if (lexer->eof(lexer) || lexer->lookahead == '\n') return false;
+    lexer->advance(lexer, false);
+  }
+  lexer->advance(lexer, false);
+  return true;
+}
+
+// Skips the module arguments whose `(` is the lookahead.
+static bool skip_arguments(TSLexer *lexer) {
+  unsigned depth = 0;
+  do {
+    if (!skip_trivia(lexer) || lexer->eof(lexer)) return false;
+    int32_t c = lexer->lookahead;
+    if (c == '"') {
+      if (!skip_string(lexer)) return false;
+      continue;
+    }
+    lexer->advance(lexer, false);
+    if (c == '(') depth++;
+    if (c == ')') depth--;
+  } while (depth > 0);
+  return true;
+}
+
+// Whether ` (#import "M"(args)).` follows the condition of an `ifx`, an `if` or
+// a loop: the value or the body, not the arguments of the condition's last
+// operand (the compiler's `imported_value_ahead`). Before an `else` the module
+// itself is the value. The token takes no text.
+static bool scan_import_ahead(TSLexer *lexer) {
+  lexer->mark_end(lexer);
+  lexer->advance(lexer, false);
+  if (!skip_trivia(lexer) || lexer->lookahead != '#' || !scan_word(lexer, "#import")) return false;
+  if (!skip_trivia(lexer) || lexer->lookahead != '"' || !skip_string(lexer)) return false;
+  if (!skip_trivia(lexer)) return false;
+  if (lexer->lookahead == '(' && (!skip_arguments(lexer) || !skip_trivia(lexer))) return false;
+  if (lexer->lookahead != ')') return false;
+  lexer->advance(lexer, false);
+  if (!skip_trivia(lexer) || (lexer->lookahead != '.' && !scan_word(lexer, "else"))) return false;
+  lexer->result_symbol = IMPORT_AHEAD;
+  return true;
+}
+
 bool tree_sitter_glosso_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
   if (!valid_symbols[COMMENT] && !valid_symbols[SYMBOLIC_SUFFIX_OPERATOR] && !valid_symbols[SWITCH_ELSE] &&
-      !valid_symbols[JUMP_COLON] && !valid_symbols[LABEL_COLON]) {
+      !valid_symbols[JUMP_COLON] && !valid_symbols[LABEL_COLON] && !valid_symbols[IMPORT_AHEAD]) {
     return false;
   }
+  bool spaced = is_space(lexer->lookahead);
   while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+
+  if (spaced && valid_symbols[IMPORT_AHEAD] && lexer->lookahead == '(') return scan_import_ahead(lexer);
 
   if (valid_symbols[SWITCH_ELSE] && lexer->lookahead == 'e') return scan_switch_else(lexer);
   if (lexer->lookahead == ':') {

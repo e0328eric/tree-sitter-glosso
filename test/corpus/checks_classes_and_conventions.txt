@@ -1,0 +1,591 @@
+================================================================================
+top-level assertions and compile errors in a module #if
+================================================================================
+
+Header :: struct { tag: u32; length: u32; }
+
+#assert size_of(Header) == 8, "Header must stay 8 bytes";
+#assert #comptime LIMIT > 2;
+
+#if size_of(*void) == 8 {
+    #assert size_of(*Header) == 8;
+} else #if size_of(*void) == 4 {
+    #assert size_of(*Header) == 4;
+} else {
+    #compile_error "pointers of 8 or 4 bytes";
+}
+
+LIMIT :: 3;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier)))
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier)))))
+  (assert_statement
+    (binary_expression
+      (postfix_expression
+        (identifier)
+        (argument_list
+          (identifier)))
+      (operator)
+      (integer_literal))
+    (string_literal))
+  (assert_statement
+    (comptime_modifier)
+    (binary_expression
+      (identifier)
+      (operator)
+      (integer_literal)))
+  (conditional_declaration
+    (binary_expression
+      (postfix_expression
+        (identifier)
+        (argument_list
+          (unary_expression
+            (prefix_operator)
+            (identifier))))
+      (operator)
+      (integer_literal))
+    (declaration_block
+      (assert_statement
+        (binary_expression
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (unary_expression
+                (prefix_operator)
+                (identifier))))
+          (operator)
+          (integer_literal))))
+    (conditional_declaration
+      (binary_expression
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (unary_expression
+              (prefix_operator)
+              (identifier))))
+        (operator)
+        (integer_literal))
+      (declaration_block
+        (assert_statement
+          (binary_expression
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (unary_expression
+                  (prefix_operator)
+                  (identifier))))
+            (operator)
+            (integer_literal))))
+      (declaration_block
+        (compile_error_statement
+          (string_literal)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (integer_literal))))
+
+================================================================================
+a module #if refuses a target with #compile_error
+================================================================================
+
+#if OUT.os == .Windows {
+    #compile_error "this program does not build for Windows";
+} else {
+    main :: () {}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (conditional_declaration
+    (binary_expression
+      (postfix_expression
+        (identifier)
+        (identifier))
+      (operator)
+      (shorthand_member_expression
+        (identifier)))
+    (declaration_block
+      (compile_error_statement
+        (string_literal)))
+    (declaration_block
+      (named_declaration
+        (declaration_name
+          (identifier))
+        (function_declaration
+          (parameter_list)
+          (block))))))
+
+================================================================================
+procedure types written in place take a calling convention
+================================================================================
+
+Text_Output :: struct #c_call {
+    reset: *void;
+    output_string: (this: *Text_Output, text: cstring16) -> u64 #c_call;
+}
+
+apply :: (f: (x: s64) -> s64 #callconv(.C), x: s64) -> s64 { return f(x); }
+
+main :: () {
+    local: (x: s64) -> s64 #c_call = twice;
+    call := |cb: (s: Shape) -> s64 #callconv(.SysV)| -> s64 { return cb(shape); };
+    f := cast((s: Shape) -> s64 #callconv(.Win64)) p;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_modifier)
+      (struct_field
+        (identifier)
+        (pointer_type
+          (named_type
+            (identifier))))
+      (struct_field
+        (identifier)
+        (function_type
+          (type_element
+            (identifier)
+            (pointer_type
+              (named_type
+                (identifier))))
+          (type_element
+            (identifier)
+            (named_type
+              (identifier)))
+          (arrow)
+          (named_type
+            (identifier))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (function_type
+            (type_element
+              (identifier)
+              (named_type
+                (identifier)))
+            (arrow)
+            (named_type
+              (identifier))
+            (callconv_directive
+              (calling_convention
+                (identifier)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (return_statement
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (function_type
+            (type_element
+              (identifier)
+              (named_type
+                (identifier)))
+            (arrow)
+            (named_type
+              (identifier)))
+          (identifier))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (lambda_expression
+            (lambda_parameter_list
+              (lambda_parameter
+                (identifier)
+                (function_type
+                  (type_element
+                    (identifier)
+                    (named_type
+                      (identifier)))
+                  (arrow)
+                  (named_type
+                    (identifier))
+                  (callconv_directive
+                    (calling_convention
+                      (identifier))))))
+            (arrow)
+            (named_type
+              (identifier))
+            (block
+              (return_statement
+                (postfix_expression
+                  (identifier)
+                  (argument_list
+                    (identifier)))))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (cast_expression
+            (function_type
+              (type_element
+                (identifier)
+                (named_type
+                  (identifier)))
+              (arrow)
+              (named_type
+                (identifier))
+              (callconv_directive
+                (calling_convention
+                  (identifier))))
+            (identifier)))))))
+
+================================================================================
+a convention after a result belongs to the procedure or #fn_ptr
+================================================================================
+
+Returns_Glosso :: #fn_ptr () -> (x: s64) -> s64 #callconv(.C);
+Returns_C :: #fn_ptr () -> ((x: s64) -> s64 #callconv(.C));
+outer :: () -> (x: s64) -> s64 #callconv(.C) { return twice; }
+pick :: () -> ((x: s64) -> s64 #callconv(.C)) { return twice; }
+Holder :: struct { f: (a: s64) -> (x: s64) -> s64 #callconv(.C); }
+
+main :: () {
+    make := |k: s64| -> ((x: s64) -> s64 #callconv(.C)) { return twice; };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_pointer_type_declaration
+      (fn_ptr_parameter_list)
+      (arrow)
+      (function_type
+        (type_element
+          (identifier)
+          (named_type
+            (identifier)))
+        (arrow)
+        (named_type
+          (identifier)))
+      (callconv_directive
+        (calling_convention
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_pointer_type_declaration
+      (fn_ptr_parameter_list)
+      (arrow)
+      (parenthesized_type
+        (function_type
+          (type_element
+            (identifier)
+            (named_type
+              (identifier)))
+          (arrow)
+          (named_type
+            (identifier))
+          (callconv_directive
+            (calling_convention
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (arrow)
+      (function_type
+        (type_element
+          (identifier)
+          (named_type
+            (identifier)))
+        (arrow)
+        (named_type
+          (identifier)))
+      (callconv_directive
+        (calling_convention
+          (identifier)))
+      (block
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (arrow)
+      (parenthesized_type
+        (function_type
+          (type_element
+            (identifier)
+            (named_type
+              (identifier)))
+          (arrow)
+          (named_type
+            (identifier))
+          (callconv_directive
+            (calling_convention
+              (identifier)))))
+      (block
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_field
+        (identifier)
+        (function_type
+          (type_element
+            (identifier)
+            (named_type
+              (identifier)))
+          (arrow)
+          (function_type
+            (type_element
+              (identifier)
+              (named_type
+                (identifier)))
+            (arrow)
+            (named_type
+              (identifier)))
+          (callconv_directive
+            (calling_convention
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (lambda_expression
+            (lambda_parameter_list
+              (lambda_parameter
+                (identifier)
+                (named_type
+                  (identifier))))
+            (arrow)
+            (parenthesized_type
+              (function_type
+                (type_element
+                  (identifier)
+                  (named_type
+                    (identifier)))
+                (arrow)
+                (named_type
+                  (identifier))
+                (callconv_directive
+                  (calling_convention
+                    (identifier)))))
+            (block
+              (return_statement
+                (identifier)))))))))
+
+================================================================================
+a procedure type written in place takes one convention
+:error
+================================================================================
+
+Holder :: struct { f: (x: s64) -> s64 #c_call #callconv(.C); }
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+a procedure type written in place takes no #no_context
+:error
+================================================================================
+
+Holder :: struct { f: (x: s64) -> s64 #no_context; }
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+a quoted class is declared where the quote is inserted
+================================================================================
+
+#insert #code {
+    Describe :: typeclass(T: type) {
+        describe :: (x: T) -> str;
+    }
+    s64 ::: instance Describe {
+        describe :: (x: s64) -> str { return "an integer"; }
+    }
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (insert_declaration
+    (code_expression
+      (code_block
+        (nested_declaration
+          (declaration_name
+            (identifier))
+          (typeclass_declaration
+            (typeclass_parameter
+              (identifier)
+              (named_type
+                (identifier)))
+            (typeclass_method_signature
+              (declaration_name
+                (identifier))
+              (function_declaration
+                (parameter_list
+                  (parameter
+                    (binding_list
+                      (identifier))
+                    (named_type
+                      (identifier))))
+                (arrow)
+                (named_type
+                  (identifier))))))
+        (instance_declaration
+          (identifier)
+          (identifier)
+          (instance_method
+            (declaration_name
+              (identifier))
+            (function_declaration
+              (parameter_list
+                (parameter
+                  (binding_list
+                    (identifier))
+                  (named_type
+                    (identifier))))
+              (arrow)
+              (named_type
+                (identifier))
+              (block
+                (return_statement
+                  (string_literal))))))))))
+
+================================================================================
+a procedure body declares no class
+:error
+================================================================================
+
+main :: () {
+    Describe :: typeclass(T: type) {
+        describe :: (x: T) -> str;
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+a nested block declares no concept class
+:error
+================================================================================
+
+main :: () {
+    if true {
+        Sized :: typeclass(T: type) #concept {
+            bytes :: (x: T) -> s64;
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+a class has at least one parameter
+:error
+================================================================================
+
+Nothing :: typeclass() {
+    tell :: () -> bool;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+an instance head names at least one type
+:error
+================================================================================
+
+() ::: instance Describe {
+    describe :: (x: ()) -> str { return "unit"; }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+the instance for the empty tuple has the head void
+================================================================================
+
+void ::: instance Describe {
+    describe :: (x: void) -> str { return "unit"; }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (instance_declaration
+    (named_type
+      (identifier))
+    (identifier)
+    (instance_method
+      (declaration_name
+        (identifier))
+      (function_declaration
+        (parameter_list
+          (parameter
+            (binding_list
+              (identifier))
+            (named_type
+              (identifier))))
+        (arrow)
+        (named_type
+          (identifier))
+        (block
+          (return_statement
+            (string_literal)))))))

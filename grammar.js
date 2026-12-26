@@ -61,13 +61,17 @@ module.exports = grammar({
   // pending `if` before it ends without a parse-time conflict. It also reads
   // the `:` of `break :'name` and of `'name: { ... }`: a `:` of the grammar's
   // own lexer there would conflict with `::` and `:=` in every state after a
-  // `break` or a label, and those states could no longer be merged.
+  // `break` or a label, and those states could no longer be merged. The last
+  // one has no text: it ends the condition of an `ifx`, an `if` or a loop
+  // before the `(` of `(#import "M").X`, and that of an `ifx` before
+  // `(#import "M") else`, which would call the condition's last operand.
   externals: ($) => [
     $._symbolic_suffix_operator,
     $.comment,
     $._switch_else,
     $._jump_colon,
     $._label_colon,
+    $._import_ahead,
   ],
 
   extras: ($) => [/\s/, $.comment],
@@ -100,7 +104,7 @@ module.exports = grammar({
     // `(a: T)` or `(T, U)` a tuple type; the token after `)` decides.
     [$.parenthesized_type, $.type_element],
     [$.tuple_type, $.type_element],
-    [$.tuple_type, $.function_type],
+    [$.tuple_type, $._function_signature],
     [$.empty_parameter],
     // A spliced call that ends a quoted body without its `;` reads like the
     // start of an expression statement until the `}`.
@@ -118,6 +122,8 @@ module.exports = grammar({
         $.feature_directive,
         $.module_parameters_directive,
         $.top_run_declaration,
+        alias($._assert_declaration, $.assert_statement),
+        alias($._compile_error_declaration, $.compile_error_statement),
         $.insert_declaration,
         $.import_declaration,
         $.export_declaration,
@@ -177,6 +183,24 @@ module.exports = grammar({
         ),
       ),
 
+    // `#assert` and `#compile_error` stand among the declarations, at the top
+    // level and in a module `#if`, and run while compiling as a `#comptime`
+    // block holding them would, in the branch that is chosen (compiler:
+    // `parse_decl`, bugs 208). Like every declaration that does not end with
+    // a body of its own they end with `;` (`require_top_level_terminator`),
+    // although the same statements in a body may leave it out.
+    _assert_declaration: ($) =>
+      seq(
+        "#assert",
+        optional(field("modifier", $.comptime_modifier)),
+        field("condition", $._expression),
+        optional(seq(",", field("message", $._expression))),
+        ";",
+      ),
+
+    _compile_error_declaration: ($) =>
+      seq("#compile_error", field("message", $._expression), ";"),
+
     insert_declaration: ($) =>
       seq(
         "#insert",
@@ -209,23 +233,33 @@ module.exports = grammar({
         ),
       ),
 
-    import_declaration: ($) =>
+    import_declaration: ($) => $._import_directive,
+
+    export_declaration: ($) => $._export_directive,
+
+    // `#import,hide "M" { X };` brings every name but the listed ones, and so
+    // takes a list.
+    _import_directive: ($) =>
       seq(
         "#import",
+        optional(seq(",", field("modifier", $.import_modifier))),
         field("module", $.string_literal),
         optional(field("arguments", $.module_argument_list)),
         optional(field("names", $.import_list)),
         ";",
       ),
 
-    export_declaration: ($) =>
+    _export_directive: ($) =>
       seq(
         "#export",
+        optional(seq(",", field("modifier", $.import_modifier))),
         field("path", $.string_literal),
         optional(field("arguments", $.module_argument_list)),
         optional(field("names", $.import_list)),
         ";",
       ),
+
+    import_modifier: (_) => "hide",
 
     // Positional arguments precede named ones; both NAME=value and .NAME=value
     // are accepted. These arguments instantiate the module before selection.
@@ -394,23 +428,9 @@ module.exports = grammar({
     _variable_initializer: ($) =>
       prec.right(seq(field("value", $._expression), repeat($.variable_attribute))),
 
-    qualified_import_declaration: ($) =>
-      seq(
-        "#import",
-        field("module", $.string_literal),
-        optional(field("arguments", $.module_argument_list)),
-        optional(field("names", $.import_list)),
-        ";",
-      ),
+    qualified_import_declaration: ($) => prec(1, $._import_directive),
 
-    qualified_export_declaration: ($) =>
-      seq(
-        "#export",
-        field("path", $.string_literal),
-        optional(field("arguments", $.module_argument_list)),
-        optional(field("names", $.import_list)),
-        ";",
-      ),
+    qualified_export_declaration: ($) => $._export_directive,
 
     library_declaration: ($) =>
       seq(
@@ -452,11 +472,15 @@ module.exports = grammar({
     // ------------------------------------------------------------------
     // Typeclasses, instances and inherent methods
 
+    // A class chooses its instance by its arguments, so it has at least one
+    // parameter (bugs 124). It is declared at the top level, where its
+    // instances are, or in a `#code` quote for a top-level `#insert`; a body
+    // declares none (bugs 75).
     typeclass_declaration: ($) =>
       seq(
         "typeclass",
         "(",
-        commaSep($.typeclass_parameter),
+        commaSep1($.typeclass_parameter),
         ")",
         repeat($.where_clause),
         repeat(choice(
@@ -526,7 +550,13 @@ module.exports = grammar({
     concept_directive: ($) =>
       seq("#concept", optional(seq("(", field("condition", $._expression), ")"))),
 
-    derive_directive: ($) => seq("#derive", "(", commaSep1($.identifier), ")"),
+    derive_directive: ($) =>
+      seq(
+        "#derive",
+        "(",
+        commaSep1(choice($.identifier, alias($._declaration_path, $.named_type))),
+        ")",
+      ),
 
     minimal_directive: ($) =>
       seq("#minimal", "(", optional($.minimal_requirement), ")"),
@@ -582,7 +612,7 @@ module.exports = grammar({
         ":::",
         "instance",
         optional(alias($._bang, "!")),
-        field("class", $.identifier),
+        field("class", choice($.identifier, alias($._declaration_path, $.named_type))),
         repeat($.where_clause),
         "{",
         repeat(choice(
@@ -842,19 +872,29 @@ module.exports = grammar({
         $.quoted_operator,
       ),
 
-    // `...`, `...T`, `...$T`, `...(Show && Eq)`.
+    // `...`, `...T`, `...Kit.Area`, `...Box(s64)`, `...$T`, `...(Show && Eq)`.
     variadic_type: ($) =>
       prec.right(seq(
         $._ellipsis,
         optional(choice(
           $.identifier,
+          alias($._declaration_path, $.named_type),
+          $.generic_type,
           alias($._value_binder, $.generic_type_variable),
           $.variadic_constraint,
         )),
       )),
 
     variadic_constraint: ($) =>
-      seq("(", $.identifier, repeat(seq(alias($._and_operator, "&&"), $.identifier)), ")"),
+      seq(
+        "(",
+        $._variadic_class,
+        repeat(seq(alias($._and_operator, "&&"), $._variadic_class)),
+        ")",
+      ),
+
+    _variadic_class: ($) =>
+      choice($.identifier, alias($._declaration_path, $.named_type)),
 
     _function_modifier: ($) =>
       choice(
@@ -894,7 +934,11 @@ module.exports = grammar({
     foreign_directive: ($) =>
       prec.right(seq(
         "#foreign",
-        field("library", choice($.identifier, $.string_literal)),
+        field("library", choice(
+          $.identifier,
+          alias($._declaration_path, $.qualified_name),
+          $.string_literal,
+        )),
         optional(field("symbol", $.string_literal)),
       )),
 
@@ -1012,13 +1056,14 @@ module.exports = grammar({
 
     // A local procedure or type. Its name shares the binding-list rule of a
     // variable declaration, so the two need not be told apart before `::`.
+    // A class is no local declaration (bugs 75); a `#code` quote's own
+    // statements may declare one (`_code_typeclass_declaration`).
     nested_declaration: ($) =>
       seq(
         field("name", alias($.binding_list, $.declaration_name)),
         "::",
         choice(
           $.function_pointer_type_declaration,
-          $.typeclass_declaration,
           alias($._nested_distinct_type_declaration, $.distinct_type_declaration),
           $.struct_declaration,
           $.enum_flags_declaration,
@@ -1122,21 +1167,29 @@ module.exports = grammar({
     // The block or loop a `break` or `continue` names: `:'outer`.
     _jump_label: ($) => seq(alias($._jump_colon, ":"), field("label", $.label)),
 
+    // The statement after the condition of an `if` or the head of a loop. The
+    // single `if` of `#code` does without the token, which would add an eighth
+    // to the parse table there.
+    _body: ($) => choice($._statement, seq($._import_ahead, $._statement)),
+
     while_statement: ($) => seq(optional($._label_definition), $._while_loop),
 
-    _while_loop: ($) => seq($._while_head, field("body", $._statement)),
+    _while_loop: ($) => seq($._while_head, field("body", $._body)),
 
     _while_head: ($) => seq("while", field("condition", $._expression)),
 
     for_statement: ($) => seq(optional($._label_definition), $._for_loop),
 
-    _for_loop: ($) => seq($._for_head, field("body", $._statement)),
+    _for_loop: ($) => seq($._for_head, field("body", $._body)),
 
     _for_head: ($) =>
       seq(
         "for",
         optional(field("direction", alias($._less, $.operator))),
-        optional(seq(":", field("expansion", $.identifier))),
+        optional(seq(":", field("expansion", choice(
+          $.identifier,
+          alias($._declaration_path, $.qualified_name),
+        )))),
         optional(seq(
           optional(field("mode", alias($._single_pointer_prefix, $.for_pointer_binder))),
           field("name", $.identifier),
@@ -1173,7 +1226,7 @@ module.exports = grammar({
       prec.right(seq(
         "if",
         field("condition", $._expression),
-        field("consequence", $._statement),
+        field("consequence", $._body),
         optional(seq("else", field("alternative", $._statement))),
       )),
 
@@ -1250,7 +1303,7 @@ module.exports = grammar({
             "}",
           ),
           seq(
-            field("consequence", $._statement),
+            field("consequence", $._body),
             optional(seq("else", field("alternative", $._statement))),
           ),
         ),
@@ -1679,6 +1732,7 @@ module.exports = grammar({
         seq(
           "ifx",
           field("condition", $._expression),
+          optional($._import_ahead),
           field("consequence", $._expression),
           "else",
           field("alternative", $._expression),
@@ -1803,9 +1857,29 @@ module.exports = grammar({
         $.code_splice_identifier,
         alias($._value_binder, $.generic_type_variable),
         $.identifier,
+        $.import_expression,
         $.parenthesized_expression,
         $.pattern_rest,
       ),
+
+    // `(#import "M").X` names a declaration of the module, and `#import "M"`
+    // is the module as a value.
+    import_expression: ($) =>
+      prec.right(seq(
+        "#import",
+        field("module", $.string_literal),
+        optional(field("arguments", $.module_argument_list)),
+      )),
+
+    // `Kit.Area` and `(#import "kit.glo").Area` where only a declaration's
+    // name goes: a class, a foreign library, the macro of a `for`.
+    _declaration_path: ($) =>
+      prec.right(seq(
+        choice($.identifier, alias($._module_in_parentheses, $.parenthesized_expression)),
+        repeat1(prec(PREC.postfix, seq(".", $.identifier))),
+      )),
+
+    _module_in_parentheses: ($) => seq("(", $.import_expression, ")"),
 
     // `$T` read as a value: a binder's name in a pattern or an argument.
     _value_binder: ($) => seq("$", field("name", $.identifier)),
@@ -1818,19 +1892,31 @@ module.exports = grammar({
     _block_code_expression: ($) => seq("#code", field("body", $.code_block)),
 
     // A quote's braces hold statements, `case` arms to splice into a switch,
-    // and instance and inherent declarations. The head of a quoted instance is
-    // read as an expression, which a statement could also start with.
+    // and class, instance and inherent declarations. The head of a quoted
+    // instance is read as an expression, which a statement could also start
+    // with.
     code_block: ($) =>
       seq(
         "{",
         repeat(choice(
           $._statement,
           alias($._code_case_clause, $.pattern_case_clause),
+          alias($._code_typeclass_declaration, $.nested_declaration),
           alias($._code_instance_declaration, $.instance_declaration),
           alias($._code_inherent_declaration, $.inherent_declaration),
         )),
         optional($._statement_tail),
         "}",
+      ),
+
+    // A quoted class is declared where the quote is inserted, which may be
+    // the top level, with its instances beside it. Code inserted into a body
+    // cannot declare one; the checker says so (bugs 75).
+    _code_typeclass_declaration: ($) =>
+      seq(
+        field("name", alias($.binding_list, $.declaration_name)),
+        "::",
+        $.typeclass_declaration,
       ),
 
     _code_instance_declaration: ($) =>
@@ -2100,7 +2186,21 @@ module.exports = grammar({
     layout_type: ($) =>
       seq(field("layout", choice("#aos", "#soa")), field("type", $._type_operand)),
 
+    // `(x: s64) -> s64 #c_call`: a procedure type written in place takes one
+    // calling convention after its result, `#c_call` or `#callconv(.Name)`,
+    // as a `#fn_ptr` does. A directive after the result of a procedure, a
+    // `#fn_ptr` or a procedure type is that one's, so a returned procedure
+    // type takes its own in parentheses: `-> ((x: s64) -> s64 #c_call)`
+    // (compiler: `parse_parenthesized_type`, bugs 208). The lower precedence
+    // of the form with a directive leaves it to the outer signature wherever
+    // both could take it.
     function_type: ($) =>
+      choice(
+        $._function_signature,
+        prec(-1, seq($._function_signature, choice("#c_call", $.callconv_directive))),
+      ),
+
+    _function_signature: ($) =>
       seq(
         "(",
         commaSep(seq(optional("noalias"), $.type_element)),
@@ -2193,7 +2293,8 @@ module.exports = grammar({
         ")",
       )),
 
-    _type_argument: ($) => choice($._type, $.calling_convention),
+    // `Table(#import "csv.glo")` takes a module as a value.
+    _type_argument: ($) => choice($._type, $.calling_convention, $.import_expression),
 
     // `Simd(T, N)`: the lane count is any constant expression (`2 * 4`).
     simd_type: ($) =>
@@ -2210,9 +2311,16 @@ module.exports = grammar({
     // Inlined into `named_type` and `generic_type`; its precedence is theirs
     // at the name, so `$M/Matrix(T, 2, 3)` gives the arguments to `Matrix`.
     type_identifier: ($) =>
-      prec.right(PREC.postfix, seq(
-        choice($.identifier, $.code_splice_identifier),
-        repeat(seq(".", choice($.identifier, $.code_splice_identifier))),
+      prec.right(PREC.postfix, choice(
+        seq(
+          choice($.identifier, $.code_splice_identifier),
+          repeat(seq(".", choice($.identifier, $.code_splice_identifier))),
+        ),
+        // `(#import "kit.glo").Point`
+        seq(
+          alias($._module_in_parentheses, $.parenthesized_expression),
+          repeat1(seq(".", $.identifier)),
+        ),
       )),
 
     type_hole: (_) => "_",

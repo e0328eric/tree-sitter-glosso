@@ -1,0 +1,27 @@
+#assert size_of(Header) == 8, "Header must stay 8 bytes";
+// <- attribute
+//                            ^ string
+
+#if OUT.os == .Windows {
+    #compile_error "this program does not build for Windows";
+//  ^ attribute
+//                 ^ string
+}
+
+Holder :: struct {
+// <- type.definition
+    output: (text: cstring16) -> u64 #c_call;
+//           ^ variable.parameter
+//                                   ^ attribute
+    native: (x: s64) -> s64 #callconv(.Win64);
+//                          ^ attribute
+//                                     ^ constant
+}
+
+#insert #code {
+    Describe :: typeclass(T: type) {
+//  ^ type.definition
+//              ^ keyword
+        describe :: (x: T) -> str;
+    }
+};

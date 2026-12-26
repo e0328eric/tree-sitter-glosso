@@ -2,7 +2,7 @@
 
 Tree-sitter grammar for Glosso.
 
-It follows the compiler's parser (`../glosso/src/parser.rs`) as of 2026-12-15.
+It follows the compiler's parser (`../glosso/src/parser.rs`) as of 2026-12-24.
 
 ## Design
 
@@ -11,8 +11,8 @@ tree-sitter's limit of 65,535 parse actions. The previous grammar reached
 65,312 actions in 47,509 states. Any new rule failed to generate, so an applied
 associated-function projection such as `Pointer_Family(P).Pointer(T)` could
 not be accepted in a parameter or result type (generic-constraints §20.1,
-§22.3). The current grammar has about 12,900 states and 16,600 actions.
-`src/parser.c` is about 37 MB, and generation takes a few seconds.
+§22.3). The current grammar has about 14,800 states and 18,700 actions.
+`src/parser.c` is about 44 MB, and generation takes a few seconds.
 
 Three choices keep the table small:
 
@@ -46,9 +46,12 @@ expression position used to account for more than half of the table.
   (`x += y += z`).
 - **Declarations end with `;`** unless they end with their own body:
   imports and exports (with or without a selection list), `#library`,
-  `#fn_ptr`, top-level `distinct`, constants, globals, `#comptime expr;` and
-  `#insert expr;`. Braced `#comptime { ... }` and `#code { ... }` values take an
-  optional `;`.
+  `#fn_ptr`, top-level `distinct`, constants, globals, `#comptime expr;`,
+  `#insert expr;`, and `#assert` and `#compile_error`, which stand among the
+  declarations at the top level and in a module `#if` as compile-time checks
+  (`#if OUT.os == .Windows { #compile_error "no Windows build"; }`). In a
+  body their `;` is optional. Braced `#comptime { ... }` and `#code { ... }`
+  values take an optional `;`.
 - **Modules** declare parameters with
   `#module_params(T: type, COUNT: ssize = 4, ENABLED := false);`. Imports and
   exports name the module, then optional arguments, then optional selected
@@ -61,11 +64,21 @@ expression position used to account for more than half of the table.
   #import "M" {};
   ```
 
+  `#import,hide "forum.glo" { Thread };` and `#export,hide` bring every name but
+  the listed ones, so they always take a list. An import is an expression too:
+  `(#import "geometry.glo").Point` names one declaration where a value, a type
+  or a class stands, and `#import "csv.glo"` is a module given as an argument or
+  named in a body (`Csv :: #import "csv.glo";`). It takes module arguments and
+  no list.
+
   Visibility regions are `#enable(public)`, `#enable(public,unit)`,
   `#enable(public,to("./parser.glo"))` and `#disable(public)`.
 - **Generic constraints**: `where` takes a condition, a `{ ... }` block or
-  `N :: e`. Classes take `#require(params) { ... }` members, `#concept`, and
-  associated members of any kind. Parameter types take `#forall(A) (x: A) -> A`.
+  `N :: e`. Classes take at least one parameter, `#require(params) { ... }`
+  members, `#concept`, and associated members of any kind. A class is declared
+  at the top level or among the statements of a `#code` quote, not in a body,
+  and an instance head names at least one type (`void ::: instance C`, not
+  `() ::: instance C`). Parameter types take `#forall(A) (x: A) -> A`.
   Binders include `$T`, `$F($A)`, `$M/Matrix($T, 2, $N)` and value/constructor
   binders in type headers. `#require` outside a class, `#specialize`,
   `#meaningful` and the qualified forms `T,,foo`, `Slice,,[0]` and `Num,,+` are
@@ -76,7 +89,12 @@ expression position used to account for more than half of the table.
   `struct #align N { ... }` with any constant expression for `N`.
 - **Foreign code**: `#callconv(.C)` on signatures and procedure-pointer types,
   `Va_List(.Win64)`, `Simd(f32, 2 * 4)`, and union tag types with variant tags
-  (`union u8 { Eof :: 0; Ident: str :: 7; }`).
+  (`union u8 { Eof :: 0; Ident: str :: 7; }`). A procedure type written in
+  place takes one convention after its result, as a field, parameter, local
+  or cast type: `output: (this: *Out, text: cstring16) -> u64 #c_call;`. After
+  the result of a procedure, a `#fn_ptr` or a procedure type the directive is
+  that one's, so a returned procedure type takes its own in parentheses,
+  `-> ((x: s64) -> s64 #c_call)`.
 - **Lambdas** take `#capture(=, &total, n = f())` and `#mutable` before the body.
 - **Labels**: `'name:` before a block, a `while` or `for` loop, or an `#inline`
   loop names it for `break :'name` and `continue :'name`, and `'name;` is a
@@ -109,8 +127,11 @@ reads `else;` as a switch's default arm. It also reads the `:` of
 block, `while`, `for` or `#inline`, as the compiler does. Read by the grammar's
 own lexer, that `:` would conflict with `::` and `:=` in every state after a
 `break` or a label value, and those states could not be merged: the table
-would grow by about 3,000 states. Native builds must compile the scanner
-alongside `src/parser.c`.
+would grow by about 3,000 states. Last, it ends the condition of an `ifx`, an
+`if` or a loop before `(#import "M").X`, and that of an `ifx` before
+`(#import "M") else`, as the compiler does: elsewhere a `(` after a space still
+calls the operand before it. Native builds must compile the scanner alongside
+`src/parser.c`.
 
 ## Known differences from the compiler
 
@@ -135,6 +156,19 @@ All of them still parse without errors:
   grammar reports an error.)
 - A `;` after a loop or labelled block that begins a statement makes it an
   expression statement here, `while c { ... };`. The compiler rejects the `;`.
+- After a lambda's result, `|k: s64| -> (x: s64) -> s64 #c_call { ... }` gives
+  the convention to the returned procedure type. The compiler refuses a
+  convention there: a lambda has the one of the procedure type it converts
+  to, and a returned type takes its own in parentheses.
+
+One form needs braces here and not in the compiler: a single `if` quoted by
+`#code` whose body starts with an import, `#code if VERBOSE { (#import
+"log.glo").start(); }`. Without them the import would be read as an argument.
+
+A class may stand only among a `#code` quote's own statements. The compiler's
+parser also takes one in a block, `if` or `#if` nested inside the quote, but
+no such quote can be inserted: a top-level `#insert` takes only declarations,
+and code inserted into a body declares no class.
 
 Checks that the compiler makes after parsing are not part of the grammar. For
 example, it rejects `name @ ...` and a struct alignment written as a single
