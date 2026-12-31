@@ -42,12 +42,12 @@ Addable :: typeclass(T: type) #concept {
               (identifier))))))))
 
 ================================================================================
-#concept condition and a where before the directive
+#concept condition and a where after the directive
 ================================================================================
 
 Plain_Data :: typeclass(T: type) #concept(Is_Struct(T) || Is_Numeric(T)) {}
-Read_Writer :: typeclass(T: type)
-where Reader(T) && Writer(T) #concept {}
+Read_Writer :: typeclass(T: type) #concept
+where Reader(T) && Writer(T) {}
 
 --------------------------------------------------------------------------------
 
@@ -79,6 +79,7 @@ where Reader(T) && Writer(T) #concept {}
         (identifier)
         (named_type
           (identifier)))
+      (concept_directive)
       (where_clause
         (binary_expression
           (postfix_expression
@@ -89,14 +90,13 @@ where Reader(T) && Writer(T) #concept {}
           (postfix_expression
             (identifier)
             (argument_list
-              (identifier)))))
-      (concept_directive))))
+              (identifier))))))))
 
 ================================================================================
 typeclass members: associated members of any kind, requirements, methods
 ================================================================================
 
-Sortable :: typeclass(S: type) where Iter_Cursor(S) #concept {
+Sortable :: typeclass(S: type) #concept where Iter_Cursor(S) {
     Elem: type : Iter_Cursor(S).Item;
     BITS: comptime_int;
     NAME: str : "?";
@@ -117,12 +117,12 @@ Sortable :: typeclass(S: type) where Iter_Cursor(S) #concept {
         (identifier)
         (named_type
           (identifier)))
+      (concept_directive)
       (where_clause
         (postfix_expression
           (identifier)
           (argument_list
             (identifier))))
-      (concept_directive)
       (typeclass_associated_member
         (declaration_name
           (identifier))
@@ -203,11 +203,10 @@ quantified requirement and a class where block
 Lifts :: typeclass(F: (type) -> type, C: Typeclass(type)) #concept {
     #require(A: type) where C(A) { #assert C(F(A)); }
 }
-All_Fields :: typeclass(T: type, C: Typeclass(type))
+All_Fields :: typeclass(T: type, C: Typeclass(type)) #concept
 where {
     if !Is_Struct(T) return false;
-}
-#concept {}
+} {}
 
 --------------------------------------------------------------------------------
 
@@ -266,6 +265,7 @@ where {
           (identifier)
           (named_type
             (identifier))))
+      (concept_directive)
       (where_clause
         (block
           (if_statement
@@ -276,8 +276,7 @@ where {
                 (argument_list
                   (identifier))))
             (return_statement
-              (boolean_literal)))))
-      (concept_directive))))
+              (boolean_literal))))))))
 
 ================================================================================
 instance associated types and values

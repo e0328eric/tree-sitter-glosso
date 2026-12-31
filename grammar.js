@@ -65,6 +65,11 @@ module.exports = grammar({
   // one has no text: it ends the condition of an `ifx`, an `if` or a loop
   // before the `(` of `(#import "M").X`, and that of an `ifx` before
   // `(#import "M") else`, which would call the condition's last operand.
+  // `_ifx_value_ahead` does the same for the other values that the condition
+  // of an `ifx` would take: `.{`, `.[`, and `.Grass` in `ifx night .Grass
+  // else .Snow`. `_expression_argument_ahead` stands before an argument of a
+  // type that is an expression (`Fixed(N + 1)`), so that the types' states
+  // and the expressions' stay apart.
   externals: ($) => [
     $._symbolic_suffix_operator,
     $.comment,
@@ -72,6 +77,8 @@ module.exports = grammar({
     $._jump_colon,
     $._label_colon,
     $._import_ahead,
+    $._ifx_value_ahead,
+    $._expression_argument_ahead,
   ],
 
   extras: ($) => [/\s/, $.comment],
@@ -482,13 +489,13 @@ module.exports = grammar({
         "(",
         commaSep1($.typeclass_parameter),
         ")",
-        repeat($.where_clause),
         repeat(choice(
           $.derive_directive,
           $.minimal_directive,
           $.magic_directive,
           $.concept_directive,
         )),
+        repeat($.where_clause),
         "{",
         repeat(choice(
           $.typeclass_method_signature,
@@ -751,6 +758,7 @@ module.exports = grammar({
           field("tag_type", choice($.named_type, $.generic_type)),
           repeat($._union_directive),
         )),
+        repeat($.where_clause),
         "{",
         repeat($.union_field),
         "}",
@@ -942,14 +950,14 @@ module.exports = grammar({
         optional(field("symbol", $.string_literal)),
       )),
 
-    // `where e`, the compile-time block `where { ... }`, and the short form
-    // `where N :: e`.
+    // `where e` and the compile-time block `where { ... }`. It decides only
+    // whether the declaration applies, so it names nothing: the compiler
+    // refuses `where N :: e`.
     where_clause: ($) =>
       seq(
         "where",
         choice(
           field("body", $.block),
-          seq(field("name", $.identifier), "::", field("value", $._expression)),
           field("condition", $._expression),
         ),
       ),
@@ -1576,10 +1584,11 @@ module.exports = grammar({
     unary_expression: ($) =>
       choice(
         seq(field("operator", $._prefix_operator), field("argument", $._unary_operand)),
-        // `*const T` and `*volatile T` written where a type is a value.
+        // `*const T`, `*volatile T` and `*#align 16 T` written where a type
+        // is a value.
         seq(
           field("operator", alias($._pointer_prefix, $.prefix_operator)),
-          repeat1(choice("const", "volatile")),
+          $._pointer_attributes,
           field("argument", $._unary_operand),
         ),
       ),
@@ -1732,7 +1741,7 @@ module.exports = grammar({
         seq(
           "ifx",
           field("condition", $._expression),
-          optional($._import_ahead),
+          optional(choice($._import_ahead, $._ifx_value_ahead)),
           field("consequence", $._expression),
           "else",
           field("alternative", $._expression),
@@ -1904,6 +1913,8 @@ module.exports = grammar({
           alias($._code_typeclass_declaration, $.nested_declaration),
           alias($._code_instance_declaration, $.instance_declaration),
           alias($._code_inherent_declaration, $.inherent_declaration),
+          // For a top-level `#insert`: `#code { #thread_local N: s64 = 1; }`.
+          $.thread_local_declaration,
         )),
         optional($._statement_tail),
         "}",
@@ -1934,6 +1945,8 @@ module.exports = grammar({
     _code_single_statement: ($) =>
       prec.right(-1, choice(
         alias($._code_single_if, $.if_statement),
+        alias($._code_single_switch, $.switch_statement),
+        alias($._code_single_static_switch, $.static_if_statement),
         alias($._expression_tail, $.expression_statement),
       )),
 
@@ -1943,6 +1956,26 @@ module.exports = grammar({
         field("condition", $._expression),
         field("consequence", alias($._expression_tail, $.expression_statement)),
       )),
+
+    // A switch quoted whole: `#code if n == { case 1; ...; }`. The statements of
+    // its arms have their own `;`.
+    _code_single_switch: ($) =>
+      seq(
+        "if",
+        field("subject", $._expression),
+        field("operator", $._switch_operator),
+        $._pattern_switch_body,
+      ),
+
+    _code_single_static_switch: ($) =>
+      seq(
+        "#if",
+        field("condition", $._expression),
+        field("operator", $._switch_operator),
+        "{",
+        repeat(choice($.case_clause, $.default_clause)),
+        "}",
+      ),
 
     // A lambda with a written result type has a block body, as the compiler
     // requires; otherwise the body may be one expression.
@@ -2293,8 +2326,16 @@ module.exports = grammar({
         ")",
       )),
 
-    // `Table(#import "csv.glo")` takes a module as a value.
-    _type_argument: ($) => choice($._type, $.calling_convention, $.import_expression),
+    // `Table(#import "csv.glo")` takes a module as a value, and a value
+    // parameter any constant expression: `Fixed(N + 1)`, `Files(.Read |
+    // .Write)`. A name, a literal and a call read as a type.
+    _type_argument: ($) =>
+      choice(
+        $._type,
+        $.calling_convention,
+        $.import_expression,
+        seq($._expression_argument_ahead, $._expression),
+      ),
 
     // `Simd(T, N)`: the lane count is any constant expression (`2 * 4`).
     simd_type: ($) =>

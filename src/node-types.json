@@ -564,15 +564,15 @@
         "required": false,
         "types": [
           {
+            "type": "_expression",
+            "named": true
+          },
+          {
             "type": "_type",
             "named": true
           },
           {
             "type": "calling_convention",
-            "named": true
-          },
-          {
-            "type": "import_expression",
             "named": true
           }
         ]
@@ -1638,6 +1638,10 @@
         {
           "type": "pattern_case_clause",
           "named": true
+        },
+        {
+          "type": "thread_local_declaration",
+          "named": true
         }
       ]
     }
@@ -1660,6 +1664,14 @@
           },
           {
             "type": "if_statement",
+            "named": true
+          },
+          {
+            "type": "static_if_statement",
+            "named": true
+          },
+          {
+            "type": "switch_statement",
             "named": true
           },
           {
@@ -2904,15 +2916,15 @@
         "required": false,
         "types": [
           {
+            "type": "_expression",
+            "named": true
+          },
+          {
             "type": "_type",
             "named": true
           },
           {
             "type": "calling_convention",
-            "named": true
-          },
-          {
-            "type": "import_expression",
             "named": true
           }
         ]
@@ -2964,15 +2976,15 @@
         "required": false,
         "types": [
           {
+            "type": "_expression",
+            "named": true
+          },
+          {
             "type": "_type",
             "named": true
           },
           {
             "type": "calling_convention",
-            "named": true
-          },
-          {
-            "type": "import_expression",
             "named": true
           }
         ]
@@ -6248,15 +6260,15 @@
         "required": false,
         "types": [
           {
+            "type": "_expression",
+            "named": true
+          },
+          {
             "type": "_type",
             "named": true
           },
           {
             "type": "calling_convention",
-            "named": true
-          },
-          {
-            "type": "import_expression",
             "named": true
           }
         ]
@@ -8123,6 +8135,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "pointer_alignment",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -8168,6 +8190,10 @@
         },
         {
           "type": "union_field",
+          "named": true
+        },
+        {
+          "type": "where_clause",
           "named": true
         }
       ]
@@ -8393,26 +8419,6 @@
         ]
       },
       "condition": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "_expression",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "value": {
         "multiple": false,
         "required": false,
         "types": [

@@ -85,12 +85,12 @@ w :: Simd(f32, L);
           (identifier))))))
 
 ==================
-where blocks and short form
+where blocks
 ==================
 
-tail :: (a: [$M]$T) -> [$N]T where { if M >= 1 N :: M - 1; } { return a; }
-widen :: (a: [$M]$T) -> [$W]T where W :: M * 2 { return a; }
-Box :: struct where { T = s64; } { value: $T; }
+tail :: (a: [$M]$T) -> [Tail_Length(M)]T where { if M >= 1 return true; return false; } { return a; }
+widen :: (a: [$M]$T) -> [M * 2]T where M > 0 where { M < 64; } { return a; }
+Box :: struct where { return size_of(T) <= 8; } { value: $T; }
 
 ---
 
@@ -110,8 +110,10 @@ Box :: struct where { T = s64; } { value: $T; }
               (identifier)))))
       (arrow)
       (array_type
-        (generic_type_variable
-          (identifier))
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier)))
         (named_type
           (identifier)))
       (where_clause
@@ -121,13 +123,10 @@ Box :: struct where { T = s64; } { value: $T; }
               (identifier)
               (operator)
               (integer_literal))
-            (variable_declaration
-              (binding_list
-                (identifier))
-              (binary_expression
-                (identifier)
-                (operator)
-                (integer_literal))))))
+            (return_statement
+              (boolean_literal)))
+          (return_statement
+            (boolean_literal))))
       (block
         (return_statement
           (identifier)))))
@@ -146,16 +145,24 @@ Box :: struct where { T = s64; } { value: $T; }
               (identifier)))))
       (arrow)
       (array_type
-        (generic_type_variable
-          (identifier))
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer_literal))
         (named_type
           (identifier)))
       (where_clause
-        (identifier)
         (binary_expression
           (identifier)
           (operator)
           (integer_literal)))
+      (where_clause
+        (block
+          (expression_statement
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer_literal)))))
       (block
         (return_statement
           (identifier)))))
@@ -165,9 +172,14 @@ Box :: struct where { T = s64; } { value: $T; }
     (struct_declaration
       (where_clause
         (block
-          (assignment_statement
-            (identifier)
-            (identifier))))
+          (return_statement
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (identifier)))
+              (operator)
+              (integer_literal)))))
       (struct_field
         (identifier)
         (generic_type_variable

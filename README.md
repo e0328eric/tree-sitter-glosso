@@ -2,7 +2,7 @@
 
 Tree-sitter grammar for Glosso.
 
-It follows the compiler's parser (`../glosso/src/parser.rs`) as of 2026-12-24.
+It follows the compiler's parser (`../glosso/src/parser.rs`) as of 2026-12-31.
 
 ## Design
 
@@ -11,8 +11,8 @@ tree-sitter's limit of 65,535 parse actions. The previous grammar reached
 65,312 actions in 47,509 states. Any new rule failed to generate, so an applied
 associated-function projection such as `Pointer_Family(P).Pointer(T)` could
 not be accepted in a parameter or result type (generic-constraints §20.1,
-§22.3). The current grammar has about 14,800 states and 18,700 actions.
-`src/parser.c` is about 44 MB, and generation takes a few seconds.
+§22.3). The current grammar has about 15,500 states and 19,500 actions.
+`src/parser.c` is about 45 MB, and generation takes about half a minute.
 
 Three choices keep the table small:
 
@@ -24,6 +24,10 @@ Three choices keep the table small:
   `*T` and `?T` are prefix operators, `E![]u8` is the infix `!`, `[]u8` is a
   bracket type whose element is an expression, and `Box(s64)` is a call.
   Highlight queries still mark the type names in these positions.
+  The one place where both meet is an argument of a type, which may be any
+  constant expression (`Fixed(N + 1)`, `Files(.Read | .Write)`). The scanner
+  puts a token without text before such an argument, so the two still share no
+  state.
 - **A pattern is an expression.** Case labels and the patterns of
   `#pattern` arms, bindings and quotes use the expression rules. The forms only
   patterns use are `name @ p` (an infix operator), `== value`
@@ -31,7 +35,8 @@ Three choices keep the table small:
 
 Single-statement `#code` quotes are limited to the forms the compiler's
 sources use: a block, an expression (`#code total += 14`), a one-line `if`
-(`#code if ready finish()`), or a declaration as a constant's value
+(`#code if ready finish()`), a whole switch (`#code if n == { case 1; ...; }`,
+`#code #if LEVEL == { ... }`), or a declaration as a constant's value
 (`STEP :: #code slot := 1 #align 32;`). Permitting any statement in every
 expression position used to account for more than half of the table.
 
@@ -73,14 +78,19 @@ expression position used to account for more than half of the table.
 
   Visibility regions are `#enable(public)`, `#enable(public,unit)`,
   `#enable(public,to("./parser.glo"))` and `#disable(public)`.
-- **Generic constraints**: `where` takes a condition, a `{ ... }` block or
-  `N :: e`. Classes take at least one parameter, `#require(params) { ... }`
+- **Generic constraints**: `where` takes a condition or a `{ ... }` block, on
+  procedures, instances, classes, structs and unions, and follows the
+  directives (`Monad :: typeclass(M: (type) -> type) #derive(derive_monad)
+  where Applicative(M) { ... }`). It decides only whether the declaration
+  applies, so it names nothing. Classes take at least one parameter, `#require(params) { ... }`
   members, `#concept`, and associated members of any kind. A class is declared
   at the top level or among the statements of a `#code` quote, not in a body,
   and an instance head names at least one type (`void ::: instance C`, not
   `() ::: instance C`). Parameter types take `#forall(A) (x: A) -> A`.
   Binders include `$T`, `$F($A)`, `$M/Matrix($T, 2, $N)` and value/constructor
-  binders in type headers. `#require` outside a class, `#specialize`,
+  binders in type headers. An argument for a value parameter is a type's name,
+  a literal or a call, which read as a type, or any other constant expression:
+  `Pack(T, N + 1)`, `Fixed(!true)`, `Row(ifx WIDE A else B)`. `#require` outside a class, `#specialize`,
   `#meaningful` and the qualified forms `T,,foo`, `Slice,,[0]` and `Num,,+` are
   rejected. `,,` names a label (`worker,,'entry` or `worker,,entry`).
 - **Casts and pointers**: `cast,pun,const(*u32) p`, `p.cast,align(*#align 16 f32)`,
@@ -110,13 +120,19 @@ expression position used to account for more than half of the table.
 
   Where a statement may begin, a loop or a labelled block is a statement, as in
   the compiler, so `if c while x {} else y;` gives the `else` to the `if`.
+- **`ifx`** ends its condition before a value that would otherwise continue
+  it: `ifx flag .{ 1, 0 } else .{ 0, 1 }`, `ifx c (#import "M").X else y`, and
+  `ifx night .Grass else .Snow`. A spaced `.Name` is the value only where the
+  condition would run into the `else`, so `ifx foo .x 1 else 2` tests `foo.x`.
+  A literal in the condition stands in parentheses.
 - **Switches**, runtime or static, are written `subject == { case ...; }`.
   Runtime switches take pattern cases with comma alternatives and guards. A
   switch's `else;` is the default arm even after a nested `if`, and with
   comments between `else` and `;`.
 - **Removed syntax is rejected**: memory contracts and their directives,
   reference types, the `mut` qualifier, `#noreturn`, `#precedence`, `#load`,
-  `#public`/`#private` sections, and a `cast` without a parenthesized type.
+  `#public`/`#private` sections, `where N :: e`, a directive after a `where`,
+  and a `cast` without a parenthesized type.
   `mut` and `raw` are ordinary names, and `true`/`false` may be declared
   (`true := 1;`) as the compiler allows.
 
@@ -130,7 +146,9 @@ own lexer, that `:` would conflict with `::` and `:=` in every state after a
 would grow by about 3,000 states. Last, it ends the condition of an `ifx`, an
 `if` or a loop before `(#import "M").X`, and that of an `ifx` before
 `(#import "M") else`, as the compiler does: elsewhere a `(` after a space still
-calls the operand before it. Native builds must compile the scanner alongside
+calls the operand before it. Two more tokens without text stand before the
+first value of an `ifx` that starts with `.{`, `.[` or a spaced `.Name`, and
+before an argument of a type that is an expression. Native builds must compile the scanner alongside
 `src/parser.c`.
 
 ## Known differences from the compiler
@@ -161,9 +179,12 @@ All of them still parse without errors:
   convention there: a lambda has the one of the procedure type it converts
   to, and a returned type takes its own in parentheses.
 
-One form needs braces here and not in the compiler: a single `if` quoted by
+Two forms need braces here and not in the compiler. A quote of one declaration
+inserted in a body, `` #insert #code ``NAME := 41; ``, is written
+`` #insert #code { ``NAME := 41; }; ``: accepting it without them would double
+the parse table. The other is a single `if` quoted by
 `#code` whose body starts with an import, `#code if VERBOSE { (#import
-"log.glo").start(); }`. Without them the import would be read as an argument.
+"log.glo").start(); }`. Without the braces the import would be read as an argument.
 
 A class may stand only among a `#code` quote's own statements. The compiler's
 parser also takes one in a block, `if` or `#if` nested inside the quote, but
@@ -184,6 +205,9 @@ tree-sitter build --wasm
 ```
 
 This produces `tree-sitter-glosso.wasm` in the project directory.
+
+The committed parser comes from tree-sitter 0.27. Version 0.26.11 rejects the
+letters `ſ` and `K` (U+212A) in strings and comments.
 
 ```sh
 tree-sitter generate

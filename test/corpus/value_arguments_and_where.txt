@@ -1,0 +1,722 @@
+================================================================================
+a type's value argument is any constant expression
+================================================================================
+
+Outer :: struct(T: type, #comptime N: ssize) { inner: T; more: Fixed(N * 2); }
+Fixed(SIZE + 1) ::: instance Mark { }
+longer :: (x: [$N]$T) -> Pack(T, N + 1) { r: Pack(T, N + 1); return r; }
+same :: (r: Row((N + 1)), s: Fixed(size_of(M.Pair) / 4), t: Fixed(!true)) {}
+files: Files(.Read | .Write);
+last: Fixed(-N);
+picked: Row(ifx WIDE A else B);
+named: Fixed(add(.b = 2, .a = N));
+field: Fixed((PAIR).b);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (type_header
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier)))
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier))))
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier)))
+      (struct_field
+        (identifier)
+        (generic_type
+          (identifier)
+          (binary_expression
+            (identifier)
+            (operator)
+            (integer_literal))))))
+  (instance_declaration
+    (generic_type
+      (identifier)
+      (binary_expression
+        (identifier)
+        (operator)
+        (integer_literal)))
+    (identifier))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (array_type
+            (generic_type_variable
+              (identifier))
+            (generic_type_variable
+              (identifier)))))
+      (arrow)
+      (generic_type
+        (identifier)
+        (named_type
+          (identifier))
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer_literal)))
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (named_type
+              (identifier))
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer_literal))))
+        (return_statement
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (parenthesized_expression
+              (binary_expression
+                (identifier)
+                (operator)
+                (integer_literal)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (postfix_expression
+                    (identifier)
+                    (identifier))))
+              (operator)
+              (integer_literal))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (unary_expression
+              (prefix_operator)
+              (boolean_literal)))))
+      (block)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (binary_expression
+          (shorthand_member_expression
+            (identifier))
+          (operator)
+          (shorthand_member_expression
+            (identifier))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (unary_expression
+          (prefix_operator)
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (ifx_expression
+          (identifier)
+          (identifier)
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (named_argument
+              (identifier)
+              (integer_literal))
+            (named_argument
+              (identifier)
+              (identifier)))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (postfix_expression
+          (parenthesized_expression
+            (identifier))
+          (identifier))))))
+
+================================================================================
+a value argument that reads as a type stays one
+================================================================================
+
+f :: (a: Fixed(N), b: Fixed(size_of(T)), c: Engine(.Fast), d: Fixed(-1), e: Box(*const T)) {}
+g :: (a: Box(E!T), b: Box([N + 1]u8), c: Box((s64) -> s64), d: Box((a: s64, b: T)), e: $F(A, $X/Box)) {}
+h :: (a: Box((#import "kit.glo").Point), b: Box(*#align 16 f32), c: Box(#Never), d: Box(Fixed(N * 2))) {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (named_type
+              (identifier))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (generic_type
+              (identifier)
+              (named_type
+                (identifier)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (calling_convention
+              (identifier))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (unary_expression
+              (prefix_operator)
+              (integer_literal))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (pointer_type
+              (named_type
+                (identifier))))))
+      (block)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (result_type
+              (named_type
+                (identifier))
+              (named_type
+                (identifier)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (array_type
+              (binary_expression
+                (identifier)
+                (operator)
+                (integer_literal))
+              (named_type
+                (identifier)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (function_type
+              (type_element
+                (named_type
+                  (identifier)))
+              (arrow)
+              (named_type
+                (identifier)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (tuple_type
+              (type_element
+                (identifier)
+                (named_type
+                  (identifier)))
+              (type_element
+                (identifier)
+                (named_type
+                  (identifier))))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type_variable
+            (identifier)
+            (named_type
+              (identifier))
+            (refined_type_variable
+              (refined_binder)
+              (named_type
+                (identifier))))))
+      (block)))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (named_type
+              (parenthesized_expression
+                (import_expression
+                  (string_literal)))
+              (identifier))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (pointer_type
+              (pointer_alignment
+                (integer_literal))
+              (named_type
+                (identifier)))))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (never_type)))
+        (parameter
+          (binding_list
+            (identifier))
+          (generic_type
+            (identifier)
+            (generic_type
+              (identifier)
+              (binary_expression
+                (identifier)
+                (operator)
+                (integer_literal))))))
+      (block))))
+
+================================================================================
+a length in an instance head may have braces
+================================================================================
+
+[Row.{}.cells.count]u8 ::: instance Shape { }
+Fixed(Row.{}.cells.count) ::: instance Shape { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (instance_declaration
+    (array_type
+      (postfix_expression
+        (postfix_expression
+          (postfix_expression
+            (identifier)
+            (struct_literal))
+          (identifier))
+        (identifier))
+      (named_type
+        (identifier)))
+    (identifier))
+  (instance_declaration
+    (generic_type
+      (identifier)
+      (postfix_expression
+        (postfix_expression
+          (postfix_expression
+            (identifier)
+            (struct_literal))
+          (identifier))
+        (identifier)))
+    (identifier)))
+
+================================================================================
+a class and a union take where after their directives
+================================================================================
+
+Monad :: typeclass(M: (type) -> type) #derive(derive_monad) where Applicative(M) { }
+Slot :: union where size_of(T) <= 8 { Value: $T; Empty; }
+Choice :: union(#comptime N: u8) #raw where small(N) where { N > 2; } { Some: ssize; None: void; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (typeclass_declaration
+      (typeclass_parameter
+        (identifier)
+        (function_type
+          (type_element
+            (named_type
+              (identifier)))
+          (arrow)
+          (named_type
+            (identifier))))
+      (derive_directive
+        (identifier))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (union_declaration
+      (where_clause
+        (binary_expression
+          (postfix_expression
+            (identifier)
+            (argument_list
+              (identifier)))
+          (operator)
+          (integer_literal)))
+      (union_field
+        (identifier)
+        (generic_type_variable
+          (identifier)))
+      (union_field
+        (identifier))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (union_declaration
+      (type_header
+        (type_header_parameter
+          (identifier)
+          (named_type
+            (identifier))))
+      (where_clause
+        (postfix_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (where_clause
+        (block
+          (expression_statement
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer_literal)))))
+      (union_field
+        (identifier)
+        (named_type
+          (identifier)))
+      (union_field
+        (identifier)
+        (named_type
+          (identifier))))))
+
+================================================================================
+the first value of an ifx after its condition
+================================================================================
+
+main :: () {
+    ground: Ground = ifx night .Grass else .Snow;
+    day: Ground = ifx !night && calm() .Grass else .Snow;
+    a: Vec2 = ifx flag .{ 1, 0 } else .{ 0, 1 };
+    b: [2]s64 = ifx p.x == 1 .[1, 2] else .[3, 4];
+    c := ifx list .is_empty() 0 else 1;
+    d := ifx foo .bar .Baz else .Qux;
+    e := ifx same(p, Vec2.{ 1, 2 }) Vec2.{ 5, 6 } else Vec2.{ 7, 8 };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))
+          (ifx_expression
+            (identifier)
+            (shorthand_member_expression
+              (identifier))
+            (shorthand_member_expression
+              (identifier))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))
+          (ifx_expression
+            (binary_expression
+              (unary_expression
+                (prefix_operator)
+                (identifier))
+              (operator)
+              (postfix_expression
+                (identifier)
+                (argument_list)))
+            (shorthand_member_expression
+              (identifier))
+            (shorthand_member_expression
+              (identifier))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))
+          (ifx_expression
+            (identifier)
+            (struct_literal
+              (struct_literal_field
+                (integer_literal))
+              (struct_literal_field
+                (integer_literal)))
+            (struct_literal
+              (struct_literal_field
+                (integer_literal))
+              (struct_literal_field
+                (integer_literal)))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (array_type
+            (integer_literal)
+            (named_type
+              (identifier)))
+          (ifx_expression
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (operator)
+              (integer_literal))
+            (array_literal
+              (integer_literal)
+              (integer_literal))
+            (array_literal
+              (integer_literal)
+              (integer_literal))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (ifx_expression
+            (postfix_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (argument_list))
+            (integer_literal)
+            (integer_literal)))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (ifx_expression
+            (postfix_expression
+              (identifier)
+              (identifier))
+            (shorthand_member_expression
+              (identifier))
+            (shorthand_member_expression
+              (identifier))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (ifx_expression
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (identifier)
+                (postfix_expression
+                  (identifier)
+                  (struct_literal
+                    (struct_literal_field
+                      (integer_literal))
+                    (struct_literal_field
+                      (integer_literal))))))
+            (postfix_expression
+              (identifier)
+              (struct_literal
+                (struct_literal_field
+                  (integer_literal))
+                (struct_literal_field
+                  (integer_literal))))
+            (postfix_expression
+              (identifier)
+              (struct_literal
+                (struct_literal_field
+                  (integer_literal))
+                (struct_literal_field
+                  (integer_literal))))))))))
+
+================================================================================
+a switch quoted by #code
+================================================================================
+
+chosen :: (n: s64) -> s64 {
+    #insert #code if n == { case 1; return 10; case _; };
+    #insert #code #if LEVEL == { case 3; k := n + 1; return k; else; return 0; };
+}
+#insert #code { #thread_local PER_THREAD: s64 = 100; };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (insert_statement
+          (code_expression
+            (switch_statement
+              (identifier)
+              (operator)
+              (pattern_case_clause
+                (integer_literal)
+                (return_statement
+                  (integer_literal)))
+              (pattern_case_clause
+                (identifier)))))
+        (insert_statement
+          (code_expression
+            (static_if_statement
+              (identifier)
+              (operator)
+              (case_clause
+                (integer_literal)
+                (variable_declaration
+                  (binding_list
+                    (identifier))
+                  (binary_expression
+                    (identifier)
+                    (operator)
+                    (integer_literal)))
+                (return_statement
+                  (identifier)))
+              (default_clause
+                (return_statement
+                  (integer_literal)))))))))
+  (insert_declaration
+    (code_expression
+      (code_block
+        (thread_local_declaration
+          (named_declaration
+            (declaration_name
+              (identifier))
+            (global_variable_declaration_tail
+              (named_type
+                (identifier))
+              (integer_literal))))))))
+
+================================================================================
+an aligned pointer type as a value
+================================================================================
+
+Single :: *#align 8 u16;
+Named :: type_name(*const #align 8 volatile u16);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (unary_expression
+        (prefix_operator)
+        (pointer_alignment
+          (integer_literal))
+        (identifier))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (constant_declaration_body
+      (postfix_expression
+        (identifier)
+        (argument_list
+          (unary_expression
+            (prefix_operator)
+            (pointer_alignment
+              (integer_literal))
+            (identifier)))))))
+
+================================================================================
+where declares nothing
+:error
+================================================================================
+
+widen :: (a: [$M]$T) -> [M * 2]T where W :: M * 2 { return a; }
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+a class takes no directive after where
+:error
+================================================================================
+
+Read_Writer :: typeclass(T: type) where Reader(T) #concept {}
+
+--------------------------------------------------------------------------------
+
+
