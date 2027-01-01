@@ -499,8 +499,8 @@ U :: union { x: int, y: int; }
         (identifier)
         (ERROR
           (named_type
-            (identifier))
-          (identifier))
+            (identifier)))
+        (identifier)
         (named_type
           (identifier)))))
   (named_declaration

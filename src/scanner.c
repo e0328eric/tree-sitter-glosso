@@ -441,13 +441,15 @@ typedef enum { READS_AS_TYPE, READS_AS_IMPORT, READS_AS_EXPRESSION } Reading;
 static Reading read_argument(TSLexer *lexer, TokenKind *end, unsigned depth) {
   bool after_operand = false;
   bool after_group = false;
+  bool after_variant = false;
   Reading reading = READS_AS_TYPE;
   *end = T_END;
   if (depth > 32) return READS_AS_TYPE;
   for (;;) {
     Token token = next_token(lexer);
     bool behind_group = after_group;
-    after_group = false;
+    bool behind_variant = after_variant;
+    after_group = after_variant = false;
     switch (token.kind) {
       case T_END: case T_CLOSE: case T_COMMA: case T_SEMICOLON:
         *end = token.kind;
@@ -477,9 +479,13 @@ static Reading read_argument(TSLexer *lexer, TokenKind *end, unsigned depth) {
         // `(PAIR).b`; `(#import "kit.glo").Point` names a type.
         if (behind_group && reading != READS_AS_IMPORT) return READS_AS_EXPRESSION;
         if (token.length == 0 || (token.text[0] >= '0' && token.text[0] <= '9')) return READS_AS_EXPRESSION;
+        after_variant = !after_operand;
         after_operand = true;
         break;
       case T_PAREN:
+        // `.Line(3)` is a value of the parameter's union; `.Win64` alone also
+        // reads as a type.
+        if (behind_variant) return READS_AS_EXPRESSION;
         if (after_operand) {
           bool named = false;
           if (!skip_group(lexer, &named)) return READS_AS_TYPE;

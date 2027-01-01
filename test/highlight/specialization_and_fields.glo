@@ -29,3 +29,14 @@ apply :: (f: #forall(A) (x: A) -> A) -> s32 { return 0; }
 //           ^ attribute
 //                   ^ type
 //                       ^ variable.parameter
+
+Bar :: struct {
+    left, right: f32;
+//  ^ property
+//        ^ property
+    f: Foo;
+    f.style.top = 2;
+//  ^ property
+//    ^ property
+//          ^ property
+}

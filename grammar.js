@@ -676,7 +676,7 @@ module.exports = grammar({
         repeat($.struct_modifier),
         repeat($.where_clause),
         "{",
-        repeat(choice($.struct_field, $.empty_field)),
+        repeat(choice($.struct_field, $.empty_field, $.nested_field_default)),
         "}",
       ),
 
@@ -695,14 +695,25 @@ module.exports = grammar({
     empty_field: ($) =>
       seq("#empty", ":", commaSep1(field("type", $._type)), ";"),
 
+    // `x, y: f64 = 1;` declares each name with the type and the default.
     struct_field: ($) =>
       seq(
         optional("using"),
         optional(seq("#as", optional("using"))),
-        field("name", $.identifier),
+        commaSep1(field("name", $.identifier)),
         ":",
         field("type", $._type),
         optional(seq("=", field("default", $._expression))),
+        ";",
+      ),
+
+    // `style.margin.top = 2;`: a default for a part of a field above it.
+    nested_field_default: ($) =>
+      seq(
+        field("field", $.identifier),
+        repeat1(seq(".", field("field", $.identifier))),
+        "=",
+        field("default", $._expression),
         ";",
       ),
 
@@ -742,7 +753,7 @@ module.exports = grammar({
     enum_variant: ($) =>
       seq(
         field("name", $.identifier),
-        optional(seq("::", optional("-"), field("value", $.integer_literal))),
+        optional(seq("::", optional("-"), field("value", choice($.integer_literal, $.char_literal)))),
         ";",
       ),
 
@@ -1150,7 +1161,14 @@ module.exports = grammar({
     _label_definition: ($) => seq(field("label", $.label), alias($._label_colon, ":")),
 
     return_statement: ($) =>
-      prec(PREC.statement, seq("return", optional(commaSep1($._expression)), ";")),
+      prec(PREC.statement, seq(
+        "return",
+        optional(choice(
+          commaSep1($._expression),
+          alias($._code_declaration_quote, $.code_expression),
+        )),
+        ";",
+      )),
 
     caller_return_statement: ($) =>
       seq("`return", optional(commaSep1($._expression)), ";"),
@@ -1320,8 +1338,10 @@ module.exports = grammar({
     push_context_statement: ($) =>
       seq(
         "#push_context",
-        optional(field("value", $._expression)),
-        field("body", $.block),
+        choice(
+          field("body", $.block),
+          seq(field("value", $._expression), field("body", $._body)),
+        ),
       ),
 
     push_allocator_statement: ($) =>
@@ -1345,7 +1365,11 @@ module.exports = grammar({
     comptime_modifier: (_) => token(prec(3, "#comptime")),
 
     insert_statement: ($) =>
-      prec.right(PREC.statement, seq("#insert", $._insert_operand, optional(";"))),
+      choice(
+        prec.right(PREC.statement, seq("#insert", $._insert_operand, optional(";"))),
+        // `#insert #code ``NAME := 41;`: a quoted declaration.
+        seq("#insert", field("value", alias($._code_declaration_quote, $.code_expression)), ";"),
+      ),
 
     _insert_operand: ($) =>
       seq(
@@ -1640,10 +1664,15 @@ module.exports = grammar({
           "(",
           field("type", $._type),
           ")",
-          field("value", $._unary_operand),
+          field("value", $._whole_operand),
         ),
-        seq("acast", field("value", $._unary_operand)),
+        seq("acast", field("value", $._whole_operand)),
       ),
+
+    // After a cast and `#comptime`, an `ifx` and an `#insert` may stand
+    // without parentheses; each takes all that follows.
+    _whole_operand: ($) =>
+      choice($._unary_operand, $.ifx_expression, $.insert_expression),
 
     cast_modifier: (_) => choice("const", "volatile", "align", "pun", "addr"),
 
@@ -1659,7 +1688,7 @@ module.exports = grammar({
         ),
       ),
 
-    _value_run_expression: ($) => seq("#comptime", field("value", $._unary_operand)),
+    _value_run_expression: ($) => seq("#comptime", field("value", $._whole_operand)),
 
     try_expression: ($) =>
       seq("#try", "{", field("value", $._expression), "}"),

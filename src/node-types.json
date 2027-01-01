@@ -1499,7 +1499,15 @@
             "named": true
           },
           {
+            "type": "ifx_expression",
+            "named": true
+          },
+          {
             "type": "import_expression",
+            "named": true
+          },
+          {
+            "type": "insert_expression",
             "named": true
           },
           {
@@ -2307,6 +2315,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "char_literal",
+            "named": true
+          },
           {
             "type": "integer_literal",
             "named": true
@@ -4725,6 +4737,32 @@
     }
   },
   {
+    "type": "nested_field_default",
+    "named": true,
+    "fields": {
+      "default": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "field": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "nonlocal_label_suffix",
     "named": true,
     "fields": {
@@ -6072,7 +6110,7 @@
         "required": true,
         "types": [
           {
-            "type": "block",
+            "type": "_statement",
             "named": true
           }
         ]
@@ -6665,7 +6703,15 @@
             "named": true
           },
           {
+            "type": "ifx_expression",
+            "named": true
+          },
+          {
             "type": "import_expression",
+            "named": true
+          },
+          {
+            "type": "insert_expression",
             "named": true
           },
           {
@@ -6989,6 +7035,10 @@
           "named": true
         },
         {
+          "type": "nested_field_default",
+          "named": true
+        },
+        {
           "type": "struct_field",
           "named": true
         },
@@ -7018,7 +7068,7 @@
         ]
       },
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {

@@ -1,0 +1,291 @@
+================================================================================
+struct fields that share a type and a default
+================================================================================
+
+Foo :: struct {
+  x, y, z: s32;
+  using left, right: f32 = 1.0;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_field
+        (identifier)
+        (identifier)
+        (identifier)
+        (named_type
+          (identifier)))
+      (struct_field
+        (identifier)
+        (identifier)
+        (named_type
+          (identifier))
+        (float_literal)))))
+
+================================================================================
+defaults for the parts of a struct's fields
+================================================================================
+
+Bar :: struct {
+  f: Foo;
+  f.y = 213;
+  f.inner.top = ifx WIDE 2 else 0;
+  count: s64 = 1;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier)))
+      (nested_field_default
+        (identifier)
+        (identifier)
+        (integer_literal))
+      (nested_field_default
+        (identifier)
+        (identifier)
+        (identifier)
+        (ifx_expression
+          (identifier)
+          (integer_literal)
+          (integer_literal)))
+      (struct_field
+        (identifier)
+        (named_type
+          (identifier))
+        (integer_literal)))))
+
+================================================================================
+a default for a part has a path and a value
+:error
+================================================================================
+
+Bar :: struct { f: Foo; f.y: s32; }
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+a union's variant with a payload as an argument of a type
+================================================================================
+
+line: Drawn(.Line(3));
+pair: Drawn(.Box(.(2, 5)), .Dot);
+list: *Va_List(.Win64);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (postfix_expression
+          (shorthand_member_expression
+            (identifier))
+          (argument_list
+            (integer_literal))))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (generic_type
+        (identifier)
+        (postfix_expression
+          (shorthand_member_expression
+            (identifier))
+          (argument_list
+            (tuple_literal
+              (integer_literal)
+              (integer_literal))))
+        (calling_convention
+          (identifier)))))
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (global_variable_declaration_tail
+      (pointer_type
+        (generic_type
+          (identifier)
+          (calling_convention
+            (identifier)))))))
+
+================================================================================
+ifx and #insert after a cast and #comptime
+================================================================================
+
+main :: () {
+  a := cast(s64) #insert tprint("v.{}", name);
+  b := cast(s64) ifx wide 2 else 1;
+  c : s64 : #comptime ifx SAME 1 else 2;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (cast_expression
+            (named_type
+              (identifier))
+            (insert_expression
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (string_literal)
+                  (identifier))))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (cast_expression
+            (named_type
+              (identifier))
+            (ifx_expression
+              (identifier)
+              (integer_literal)
+              (integer_literal))))
+        (variable_declaration
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))
+          (run_expression
+            (ifx_expression
+              (identifier)
+              (integer_literal)
+              (integer_literal))))))))
+
+================================================================================
+#push_context before a single statement
+================================================================================
+
+main :: () {
+  #push_context seeded throw_dice("first");
+  #push_context seeded { throw_dice("second"); }
+  #push_context { throw_dice("third"); }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list)
+      (block
+        (push_context_statement
+          (identifier)
+          (expression_statement
+            (postfix_expression
+              (identifier)
+              (argument_list
+                (string_literal)))))
+        (push_context_statement
+          (identifier)
+          (block
+            (expression_statement
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (string_literal))))))
+        (push_context_statement
+          (block
+            (expression_statement
+              (postfix_expression
+                (identifier)
+                (argument_list
+                  (string_literal))))))))))
+
+================================================================================
+quoted declarations in #insert and return
+================================================================================
+
+declare :: (T: type, n: s64) -> Code {
+  #insert #code ``NAME := 41;
+  return #code value: ``T = ``n;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (function_declaration
+      (parameter_list
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier)))
+        (parameter
+          (binding_list
+            (identifier))
+          (named_type
+            (identifier))))
+      (arrow)
+      (named_type
+        (identifier))
+      (block
+        (insert_statement
+          (code_expression
+            (variable_declaration
+              (binding_list
+                (code_splice_identifier))
+              (integer_literal))))
+        (return_statement
+          (code_expression
+            (variable_declaration
+              (binding_list
+                (identifier))
+              (named_type
+                (code_splice_identifier))
+              (code_splice_identifier))))))))
+
+================================================================================
+enum values written as characters
+================================================================================
+
+Key :: enum u8 { Up :: #char "w"; Down :: #char "s"; Left :: -1; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (enum_declaration
+      (named_type
+        (identifier))
+      (enum_variant
+        (identifier)
+        (char_literal))
+      (enum_variant
+        (identifier)
+        (char_literal))
+      (enum_variant
+        (identifier)
+        (integer_literal)))))

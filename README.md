@@ -2,7 +2,7 @@
 
 Tree-sitter grammar for Glosso.
 
-It follows the compiler's parser (`../glosso/src/parser.rs`) as of 2026-12-31.
+It follows the compiler's parser (`../glosso/src/parser.rs`) as of 2027-01-01.
 
 ## Design
 
@@ -11,7 +11,7 @@ tree-sitter's limit of 65,535 parse actions. The previous grammar reached
 65,312 actions in 47,509 states. Any new rule failed to generate, so an applied
 associated-function projection such as `Pointer_Family(P).Pointer(T)` could
 not be accepted in a parameter or result type (generic-constraints §20.1,
-§22.3). The current grammar has about 15,500 states and 19,500 actions.
+§22.3). The current grammar has about 15,600 states and 19,800 actions.
 `src/parser.c` is about 45 MB, and generation takes about half a minute.
 
 Three choices keep the table small:
@@ -90,9 +90,12 @@ expression position used to account for more than half of the table.
   Binders include `$T`, `$F($A)`, `$M/Matrix($T, 2, $N)` and value/constructor
   binders in type headers. An argument for a value parameter is a type's name,
   a literal or a call, which read as a type, or any other constant expression:
-  `Pack(T, N + 1)`, `Fixed(!true)`, `Row(ifx WIDE A else B)`. `#require` outside a class, `#specialize`,
+  `Pack(T, N + 1)`, `Fixed(!true)`, `Row(ifx WIDE A else B)`, and a union's
+  variant with its payload, `Drawn(.Line(3))`. `#require` outside a class, `#specialize`,
   `#meaningful` and the qualified forms `T,,foo`, `Slice,,[0]` and `Num,,+` are
   rejected. `,,` names a label (`worker,,'entry` or `worker,,entry`).
+- **Struct fields** of one type can be declared together, `x, y: f32 = 1;`.
+  After a field, `style.margin.top = 2;` gives a default to a part of it.
 - **Casts and pointers**: `cast,pun,const(*u32) p`, `p.cast,align(*#align 16 f32)`,
   `acast e`, `&!x` and `x.&!` for many-pointer addresses, and
   `*const #align 16 volatile T` with at most one `#align`. Struct alignment is
@@ -180,11 +183,14 @@ All of them still parse without errors:
   to, and a returned type takes its own in parentheses.
 
 Two forms need braces here and not in the compiler. A quote of one declaration
-inserted in a body, `` #insert #code ``NAME := 41; ``, is written
-`` #insert #code { ``NAME := 41; }; ``: accepting it without them would double
-the parse table. The other is a single `if` quoted by
+stands without them as a constant's value, after `#insert` in a body
+(`` #insert #code ``NAME := 41; ``) and after `return`; as an argument it is
+written `declare(#code { x := 1; })`. The other is a single `if` quoted by
 `#code` whose body starts with an import, `#code if VERBOSE { (#import
 "log.glo").start(); }`. Without the braces the import would be read as an argument.
+
+An operator of the program's own is read between two operands and after one. In
+front of its operand, as in `f(<>b)`, it is an error here.
 
 A class may stand only among a `#code` quote's own statements. The compiler's
 parser also takes one in a block, `if` or `#if` nested inside the quote, but
