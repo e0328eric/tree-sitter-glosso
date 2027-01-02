@@ -68,6 +68,59 @@ Bar :: struct {
         (integer_literal)))))
 
 ================================================================================
+defaults for a struct's fields and for their elements
+================================================================================
+
+Options :: struct {
+  regex, all: bool;
+  all = true;
+  names: [3]str;
+  names[LAST - 1] = "c";
+  boxes: [2]Box;
+  boxes[1].size = 4;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (named_declaration
+    (declaration_name
+      (identifier))
+    (struct_declaration
+      (struct_field
+        (identifier)
+        (identifier)
+        (named_type
+          (identifier)))
+      (nested_field_default
+        (identifier)
+        (boolean_literal))
+      (struct_field
+        (identifier)
+        (array_type
+          (integer_literal)
+          (named_type
+            (identifier))))
+      (nested_field_default
+        (identifier)
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer_literal))
+        (string_literal))
+      (struct_field
+        (identifier)
+        (array_type
+          (integer_literal)
+          (named_type
+            (identifier))))
+      (nested_field_default
+        (identifier)
+        (integer_literal)
+        (identifier)
+        (integer_literal)))))
+
+================================================================================
 a default for a part has a path and a value
 :error
 ================================================================================

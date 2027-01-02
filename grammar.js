@@ -707,11 +707,17 @@ module.exports = grammar({
         ";",
       ),
 
-    // `style.margin.top = 2;`: a default for a part of a field above it.
+    // `all = true;`, `style.margin.top = 2;`, `names[1] = "b";`: a default for
+    // a field above it, or for a part of one.
     nested_field_default: ($) =>
       seq(
         field("field", $.identifier),
-        repeat1(seq(".", field("field", $.identifier))),
+        repeat(
+          choice(
+            seq(".", field("field", $.identifier)),
+            seq("[", field("index", $._expression), "]"),
+          ),
+        ),
         "=",
         field("default", $._expression),
         ";",
